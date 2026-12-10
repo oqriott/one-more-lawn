@@ -8,3 +8,7 @@ Desktop.ini
 
 # Logs and local junk
 *.log
+
+# Wrangler / Cloudflare build artifacts
+.wrangler/
+node_modules/
