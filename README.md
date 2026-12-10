@@ -6,7 +6,7 @@ Browser lawn-mowing game. Static site — no build step.
 
 | Host | URL |
 |---|---|
-| Cloudflare Workers (primary) | https://one-more-lawn.riottlawson.workers.dev |
+| Cloudflare Workers (primary) | https://one-more-lawn.oqriott.workers.dev/ |
 | GitHub Pages (mirror) | https://oqriott.github.io/one-more-lawn/ |
 
 ## Layout
