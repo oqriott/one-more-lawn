@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "comment": "Canciones de la radio del tractor (src/audio/radio.js). Una sola lista: la radio la mezcla con semilla al empezar la partida. Cómo sumar temas: ver LEEME.md (copiar el archivo a esta carpeta y correr node tools/radio_scan.mjs, o anotarlo a mano). file = nombre del archivo (limpio, sin tildes ni espacios) · title = título (con tildes) · dur = segundos · gain = volumen para emparejar (1 = como viene) · lufs = lo que midió radio_scan. · lang = idioma de la letra (es / en), para los videos de YouTube (tools/playlist_videos.py --largo); la radio no lo usa.",
+  "comment": "Radio playlist for the in-game tractor radio.",
   "tracks": [
     {
       "file": "apretujame-el-huevo-derecho-con-tu-mano-izquierda.mp3",
