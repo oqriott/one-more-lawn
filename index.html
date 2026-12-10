@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>One More Lawn</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="styles.css">
   <script type="importmap">
   {
     "imports": {
-      "three": "./vendor/three/three.module.js",
-      "three/addons/": "./vendor/three/addons/"
+      "three": "./lib/three/three.module.js",
+      "three/addons/": "./lib/three/addons/"
     }
   }
   </script>
@@ -43,8 +43,8 @@
     // Errores visibles (si algo se rompe, que se vea en pantalla y no quede todo negro).
     window.__errors = [];
     (() => {
-      // idioma de la pantalla de carga (antes de que cargue src/i18n.js): castellano o, si no, inglés; cuando i18n.js carga (con la tabla
-      // del idioma, si es otro: src/lang/) llama a __boot.relabel() y desde ahí todo pasa por su T() (window.__T)
+      // idioma de la pantalla de carga (antes de que cargue game/i18n.js): castellano o, si no, inglés; cuando i18n.js carga (con la tabla
+      // del idioma, si es otro: game/lang/) llama a __boot.relabel() y desde ahí todo pasa por su T() (window.__T)
       let es = false;
       try { const q = new URLSearchParams(location.search).get('lang'); const s = localStorage.getItem('cp_lang'); const st = window.omlNative && (window.omlNative.steamLanguageRaw ? window.omlNative.steamLanguageRaw() : window.omlNative.steamLanguage()); es = q ? q === 'es' : s ? s === 'es' : st ? /^(es|spanish|latam)$/.test(st) : (navigator.language || 'es').toLowerCase().startsWith('es'); } catch (e) { /* sin storage */ }
       const T = (s, eng) => (window.__T ? window.__T(s, eng) : es ? s : eng);
@@ -72,6 +72,6 @@
       addEventListener('unhandledrejection', (e) => { const m = String(e.reason && e.reason.stack || e.reason); window.__errors.push(m); if (!window.__ready) fail(m); });
     })();
   </script>
-  <script type="module" src="src/main.js"></script>
+  <script type="module" src="game/main.js"></script>
 </body>
 </html>
