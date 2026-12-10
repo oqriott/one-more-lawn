@@ -1,0 +1,1 @@
+import{paintAllGen as s}from"./proppaint.js";import{useLang as f}from"../../i18n.js";self.onmessage=async o=>{o.data&&o.data.lang&&await f(o.data.lang);const n=a=>self.postMessage(a,[a.color.buffer,...a.normal?[a.normal.buffer]:[]]);for(const a of s(n));};

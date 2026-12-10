@@ -1,0 +1,1 @@
+import{paintCartGen as t}from"./cartpaint.js";import{useLang as e}from"../../i18n.js";self.onmessage=async o=>{const a=o.data||{};a.lang&&await e(a.lang);const s=n=>self.postMessage(n,[n.data.buffer]);for(const n of t(s,{only:a.only}));};

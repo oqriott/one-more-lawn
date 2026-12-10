@@ -1,0 +1,1 @@
+import{paintEntryGen as f}from"./entrypaint.js";import{useLang as n}from"../../i18n.js";self.onmessage=async a=>{a.data&&a.data.lang&&await n(a.data.lang);for(const r of f(o=>self.postMessage(o,[o.color.buffer,o.normal.buffer])));};

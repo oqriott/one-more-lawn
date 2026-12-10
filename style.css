@@ -1,0 +1,1498 @@
+/* CORTA PASTO — interfaz. Gastada, seca, sin colores de juguete: crema sucio + un acento ámbar.
+   Todo se escala con el font-size de #ui (em). Fuentes del sistema (Windows): Bahnschrift, Segoe UI, Consolas, Ink Free. */
+:root {
+  --cream: #efe6d0;
+  --cream-dim: rgba(239, 230, 208, 0.66);
+  --cream-faint: rgba(239, 230, 208, 0.42);
+  --ink: #17140f;
+  --amber: #e9a23b;
+  --rust: #a33d27;
+  --panel: rgba(17, 15, 12, 0.86);
+  --line: rgba(239, 230, 208, 0.14);
+  --lcd-ink: #1b2015;
+  --cond: Bahnschrift, 'DIN Alternate', 'Arial Narrow', 'Segoe UI', sans-serif;
+  --hand: 'Ink Free', 'Segoe Print', 'Comic Sans MS', cursive;
+  --mono: Consolas, 'Cascadia Mono', 'Courier New', monospace;
+  --sans: 'Segoe UI', system-ui, sans-serif;
+  /* MENÚS (2026-10-03): papelería del viejo. Papel crema, tinta de imprenta, birome azul, sello rojo, Dymo negra */
+  --type: #241f19;
+  --type-dim: rgba(36, 31, 25, 0.72);
+  --type-faint: rgba(36, 31, 25, 0.5);
+  --pen: #23368c;
+  --red-ink: #b0321f;
+  --stamp: #b4382a;
+  --paper-bg: linear-gradient(172deg, #f3ebd7 0%, #ece2c9 55%, #e2d6b8 100%);
+  --tape-bg: linear-gradient(178deg, rgba(236, 225, 186, 0.96), rgba(214, 199, 156, 0.96));
+  --focus: var(--amber);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: var(--cream); font-family: var(--sans); }
+#c { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+
+#ui {
+  position: fixed; inset: 0; pointer-events: none; user-select: none; -webkit-user-select: none;
+  font-size: clamp(12px, calc(0.75vh + 0.4vw), 22px);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+:where(#ui) button { font-family: inherit; }
+#ui :focus { outline: none; }
+#ui.padnav [data-nav]:focus, #ui [data-nav]:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+#ui .paper { --focus: var(--red-ink); }
+.cond { font-family: var(--cond); font-stretch: condensed; }
+
+/* ───────────── Pantallas ───────────── */
+.screen { position: absolute; inset: 0; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.45s ease, visibility 0s linear 0.45s; }
+.screen.show { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.45s ease; }
+/* LA PAUSA ADELANTE DE TODO (2026-10-23, Tomás: con el menú de Chiquito abierto, la pausa quedaba atrás). Lo que se abre JUGANDO encima
+   del #ui (menú, diálogo y raspadita de Chiquito, su subtítulo y la plata, la rueda de gestos, el cartelito de la flauta) se esconde con la
+   pausa (y en el título y el timelapse) y vuelve TAL CUAL al seguir: el menú de Chiquito sigue abierto con sus marcas. Las hojas que se
+   abren DESDE la pausa (Mis canciones, volante y pedales, música compartida, Jugar con amigos, Workshop: z-index 58 a 70) siguen arriba. */
+#ui:not([data-screen="play"]) :is(.by-sheet, .by-talk, .by-cursor, .by-say, .by-money) { visibility: hidden !important; }
+body:has(> #ui:not([data-screen="play"])) > :is(.emote-wheel, .fl-song) { visibility: hidden !important; }
+
+/* ───────────── Glyphs: teclas, mouse, joystick ───────────── */
+.g-key {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 1.75em; height: 1.75em; padding: 0 0.42em;
+  font: 700 0.8em/1 var(--cond); font-stretch: semi-condensed; letter-spacing: 0.03em; text-transform: uppercase; color: #1d1913;
+  background: linear-gradient(180deg, #f4ecd9 0%, #ddd1b5 100%); border-radius: 0.3em;
+  box-shadow: 0 0.15em 0 #8b8169, 0 0.25em 0.4em rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  transform: translateY(-0.08em); white-space: nowrap;
+}
+.g-key.wide { padding: 0 0.6em; }
+.g-ms { display: inline-flex; align-items: center; }
+.g-mouse { width: 1.05em; height: 1.45em; color: var(--cream); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6)); }
+.g-mouse .hl { fill: var(--amber); }
+.g-pad { display: inline-flex; align-items: center; justify-content: center; font: 700 0.78em/1 var(--cond); color: var(--cream); white-space: nowrap; }
+.g-pad.face { width: 1.75em; height: 1.75em; border-radius: 50%; color: #14120e; box-shadow: inset 0 -0.12em 0 rgba(0, 0, 0, 0.25), 0 0.15em 0.35em rgba(0, 0, 0, 0.45); }
+.g-pad.pa { background: #86b04f; } .g-pad.pb { background: #cf5a43; } .g-pad.px { background: #5a8fcc; } .g-pad.py { background: #dcb543; }
+.g-pad.bumper, .g-pad.trigger { height: 1.55em; padding: 0 0.55em; background: #34322d; border: 1px solid rgba(239, 230, 208, 0.3); border-radius: 0.5em 0.5em 0.22em 0.22em; }
+.g-pad.trigger { height: 1.75em; border-radius: 0.8em 0.8em 0.25em 0.25em; }
+.g-pad.stick { width: 1.75em; height: 1.75em; border-radius: 50%; background: radial-gradient(circle, #4a4740 0 52%, #24221e 54%); border: 1px solid rgba(239, 230, 208, 0.3); }
+.g-pad.dpad svg { width: 1.55em; height: 1.55em; color: var(--cream); } .g-pad.dpad .hl { fill: var(--amber); }
+.g-pad.start { width: 1.6em; height: 1.6em; border-radius: 50%; background: #34322d; border: 1px solid rgba(239, 230, 208, 0.3); font-size: 0.7em; }
+/* (2026-10-10) mando de PlayStation: botones negros con la forma de color (apagado); Nintendo: negros con la letra. src/padfamily.js */
+.g-pad.face.ps, .g-pad.face.nin { background: radial-gradient(circle at 50% 38%, #46423a, #22201c 72%); border: 1px solid rgba(239, 230, 208, 0.28); color: var(--cream); }
+.g-pad.face.ps svg { width: 1.32em; height: 1.32em; fill: none; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+.g-pad.ps.cross svg { stroke: #8db0e2; } .g-pad.ps.circle svg { stroke: #e2705a; } .g-pad.ps.square svg { stroke: #d995c0; } .g-pad.ps.triangle svg { stroke: #66b997; }
+.g-pad.pill { height: 1.5em; padding: 0 0.55em; border-radius: 0.75em; background: #34322d; border: 1px solid rgba(239, 230, 208, 0.3); font-size: 0.6em; letter-spacing: 0.05em; }
+.g-pad.stick.ps3 { letter-spacing: -0.02em; }
+.g-txt { font: 500 0.85em var(--cond); color: var(--cream-faint); margin: 0 0.05em; }
+
+/* ───────────── HUD ───────────── */
+.hud { position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s ease; }
+.hud.show { opacity: 1; }
+.hud-shade {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 34em 17em at 0% 100%, rgba(8, 7, 5, 0.5), rgba(8, 7, 5, 0) 72%),
+    radial-gradient(ellipse 30em 14em at 100% 100%, rgba(8, 7, 5, 0.38), rgba(8, 7, 5, 0) 72%);
+  transition: opacity 1.2s;
+}
+.hud.steady .hud-shade { opacity: 0.75; }
+
+/* Progreso (abajo a la izquierda) */
+.hud-prog { position: absolute; left: 2.6em; bottom: 2.3em; color: var(--cream); }
+.pct { display: flex; align-items: flex-start; font-family: var(--cond); font-weight: 700; font-stretch: condensed; line-height: 0.8; transform-origin: 0% 80%; text-shadow: 0 0.03em 0.12em rgba(0, 0, 0, 0.55); }
+.pct-int { font-size: 5.6em; letter-spacing: -0.015em; font-variant-numeric: tabular-nums; display: inline-block; transform-origin: 50% 85%; }
+.pct { align-items: baseline; }
+.pct-side { display: inline-flex; align-items: baseline; margin-left: 0.04em; }
+.pct-sym { font-size: 2.3em; color: var(--amber); margin-left: 0.06em; }
+/* (2026-10-14) idiomas con el % adelante (turco: "%93,0"; <html class="pctpre">, src/i18n.js): en los números grandes armados a mano */
+.pct-pre { display: none; }
+.pctpre .pct-pre { display: inline; margin: 0 0.06em 0 0; }
+.pctpre .pct-side .pct-sym, .pctpre .pct-post { display: none; }
+.pct-dec { font-size: 2.3em; opacity: 0.6; font-variant-numeric: tabular-nums; }
+.bar { position: relative; width: 16.5em; height: 0.38em; margin-top: 0.75em; background: rgba(10, 9, 7, 0.5); box-shadow: inset 0 0 0 1px rgba(239, 230, 208, 0.12), 0 1px 3px rgba(0, 0, 0, 0.4); }
+.bar-fill {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 0; transition: width 0.3s linear;
+  background: repeating-linear-gradient(90deg, #a6c766 0 0.85em, #7d9f46 0.85em 1.7em);
+}
+.bar-fill::after { content: ''; position: absolute; right: -1px; top: -0.18em; bottom: -0.18em; width: 2px; background: #f4ecd2; box-shadow: 0 0 0.35em rgba(244, 236, 210, 0.8); }
+.bar i { position: absolute; top: -0.22em; bottom: -0.22em; width: 2px; margin-left: -1px; background: rgba(239, 230, 208, 0.45); transition: background 0.3s; }
+.bar i.hit { background: var(--amber); }
+.pct-label { margin-top: 0.62em; font: 600 0.74em var(--cond); letter-spacing: 0.22em; text-transform: uppercase; color: var(--cream-dim); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); transition: opacity 1s; }
+.hud.steady .pct-label { opacity: 0.55; }
+
+/* Cinta de papel con los palitos */
+.tape {
+  display: inline-flex; align-items: center; gap: 1.2em; margin: 0 0 1.05em -0.2em; padding: 0.36em 1.1em 0.32em 0.95em;
+  font-family: var(--hand); font-size: 1.22em; color: #1f1a14;
+  background: var(--grain), linear-gradient(178deg, rgba(232, 219, 180, 0.95), rgba(214, 199, 156, 0.95));
+  clip-path: polygon(0 12%, 2.5% 0, 30% 4%, 70% 1%, 98% 6%, 100% 0, 99% 34%, 100% 62%, 98.6% 100%, 66% 96%, 30% 100%, 1.5% 94%, 0 70%, 1.4% 42%);
+  transform: rotate(-2.2deg); transform-origin: 0 100%;
+  filter: drop-shadow(0 0.12em 0.2em rgba(0, 0, 0, 0.35));
+  transition: opacity 1s ease, translate 1s ease;
+}
+.tape.sleep { opacity: 0; translate: 0 0.35em; }
+.tape-row { display: inline-flex; align-items: center; gap: 0.45em; white-space: nowrap; }
+.tape b { font-weight: 400; font-size: 0.86em; letter-spacing: 0.03em; }
+.tally-box { display: inline-flex; align-items: center; gap: 0.2em; min-width: 1em; }
+.tally { height: 1.15em; fill: none; stroke: #1c1712; stroke-width: 1.8; stroke-linecap: round; overflow: visible; }
+.tally path.new { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 0.5s 0.15s ease-out forwards; }
+.tally-none { opacity: 0.45; }
+.tally-more { font-size: 0.8em; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+/* LCD barato (abajo a la derecha) */
+.lcd-wrap { position: absolute; right: 2.7em; bottom: 2.6em; transition: opacity 0.9s ease, translate 0.9s ease; }
+.lcd-wrap.sleep { opacity: 0; translate: 0 0.5em; }
+.lcd {
+  position: relative; min-width: 15.5em; padding: 0.55em 0.85em 0.5em; border-radius: 0.4em; color: var(--lcd-ink); font-size: 1.22em;
+  background: linear-gradient(172deg, #b9be9f 0%, #a6ac8c 55%, #979d7d 100%);
+  box-shadow: inset 0 0.14em 0.4em rgba(0, 0, 0, 0.5), inset 0 -1px 0 rgba(255, 255, 255, 0.25),
+    0 0 0 0.34em #1c1b18, 0 0 0 calc(0.34em + 1px) #45423b, 0 0.6em 1.4em rgba(0, 0, 0, 0.5);
+}
+.lcd-glare { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(112deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.06) 34%, rgba(255, 255, 255, 0) 35%); }
+.lcd-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 1.1em; }
+.lcd-row.r2 { margin-top: 0.4em; padding-top: 0.35em; border-top: 1px solid rgba(27, 32, 21, 0.18); align-items: center; }
+.lcd em { font: normal 700 0.56em var(--cond); letter-spacing: 0.14em; opacity: 0.78; }
+.lcd-ann { display: flex; flex-direction: column; gap: 0.28em; padding-bottom: 0.1em; }
+.ann { display: flex; align-items: center; gap: 0.4em; opacity: 0.11; transition: opacity 0.12s; }
+.ann.on { opacity: 0.88; }
+.ann.blink { animation: lcdblink 0.32s steps(2, jump-none) infinite; }
+.ann svg { width: 1.35em; height: 1.1em; fill: none; stroke: var(--lcd-ink); stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.ann svg.blade { fill: var(--lcd-ink); stroke: none; height: 1.25em; }
+.ann.on svg.blade { animation: spin 0.36s steps(6) infinite; }
+.lcd-speed { display: flex; align-items: flex-end; }
+.lcd-unit { font: 700 0.74em var(--cond); letter-spacing: 0.04em; margin: 0 0 0.1em 0.35em; opacity: 0.82; }
+.lcd-unit.small { font-size: 0.62em; margin-left: 0.25em; }
+.lcd-time, .lcd-deck { display: flex; align-items: center; gap: 0.45em; }
+.deck-notches { display: inline-flex; align-items: flex-end; gap: 0.14em; height: 0.95em; }
+.deck-notches i { width: 0.3em; background: var(--lcd-ink); opacity: 0.12; transition: opacity 0.15s; }
+.deck-notches i:nth-child(1) { height: 28%; } .deck-notches i:nth-child(2) { height: 46%; } .deck-notches i:nth-child(3) { height: 64%; } .deck-notches i:nth-child(4) { height: 82%; } .deck-notches i:nth-child(5) { height: 100%; }
+.deck-notches i { width: 0.22em; }
+.deck-notches i.on { opacity: 0.85; }
+@keyframes lcdblink { 0% { opacity: 0.9; } 100% { opacity: 0.12; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* 7 segmentos */
+.seg { display: inline-flex; align-items: flex-end; gap: 0.1em; transform: skewX(-7deg); }
+.seg-d { width: 0.66em; height: 1.08em; overflow: visible; }
+.seg-d polygon, .seg-d circle { fill: var(--lcd-ink); opacity: 0.075; }
+.seg-d .on { opacity: 0.9; }
+.seg.big .seg-d { width: 1.32em; height: 2.2em; }
+.seg-colon { display: inline-flex; flex-direction: column; justify-content: center; gap: 0.32em; height: 1.08em; padding: 0 0.04em; }
+.seg-colon i { width: 0.13em; height: 0.13em; background: var(--lcd-ink); opacity: 0.85; }
+
+/* Avisos (prompts) */
+.prompts { position: absolute; left: 50%; bottom: 25vh; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 0.5em; }
+.prompt {
+  display: flex; align-items: center; gap: 1em; padding: 0.42em 0.95em 0.42em 0.55em; white-space: nowrap;
+  font: 500 1.2em var(--cond); letter-spacing: 0.02em; color: var(--cream);
+  background: linear-gradient(180deg, rgba(20, 18, 14, 0.74), rgba(14, 12, 10, 0.7));
+  border: 1px solid rgba(239, 230, 208, 0.1); border-left: 3px solid var(--amber); border-radius: 0.2em 0.4em 0.4em 0.2em;
+  box-shadow: 0 0.3em 1.1em rgba(0, 0, 0, 0.3);
+  animation: pin 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+.prompt.out { animation: pout 0.36s ease-in forwards; }
+/* (2026-10-23) los pasos largos de la práctica (la bolsa) bajan de renglón en vez de salirse de la pantalla */
+.prompt { max-width: min(92vw, 44em); }
+.prompt .pp { min-width: 0; }
+.prompt .pt { white-space: normal; text-wrap: balance; line-height: 1.22; }
+.pp { display: inline-flex; align-items: center; gap: 0.55em; }
+.pk { display: inline-flex; align-items: center; gap: 0.24em; }
+.pk:empty { display: none; }
+.psep { width: 1px; height: 1.2em; background: rgba(239, 230, 208, 0.22); }
+@keyframes pin { from { opacity: 0; transform: translateY(0.6em) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes pout { to { opacity: 0; transform: translateY(-0.4em) scale(0.98); } }
+
+/* Murmullos del viejo (subtítulos) */
+.subs { position: absolute; left: 50%; bottom: 11vh; transform: translateX(-50%); width: min(72vw, 46em); display: flex; flex-direction: column; align-items: center; gap: 0.25em; }
+.sub {
+  font: italic 400 1.3em/1.3 var(--sans); color: #f2ead8; text-align: center;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 0.7em rgba(0, 0, 0, 0.7), 0 0 1.6em rgba(0, 0, 0, 0.35);
+  animation: subin 0.5s ease-out both;
+}
+.sub.out { animation: subout 0.7s ease-in forwards; }
+.hud.drunk .subs { animation: sway 3.8s ease-in-out infinite; }
+@keyframes sway { 0%, 100% { transform: translateX(-50%) rotate(-1.2deg) skewX(2deg); } 50% { transform: translateX(-48%) rotate(1deg) skewX(-3deg); } }
+@keyframes subin { from { opacity: 0; transform: translateY(0.35em); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes subout { to { opacity: 0; filter: blur(1.5px); } }
+
+/* Hitos */
+.milestone { position: absolute; top: 11vh; left: 50%; transform: translateX(-50%); text-align: center; opacity: 0; }
+.milestone.show { animation: ms 4.6s ease both; }
+.ms-num { font: 700 5.6em/0.88 var(--cond); font-stretch: condensed; color: var(--amber); letter-spacing: -0.01em; transform: skewX(-9deg); text-shadow: 0 0.04em 0.25em rgba(0, 0, 0, 0.55); }
+.ms-num::after { content: ''; display: block; height: 0.07em; margin: 0.1em auto 0; width: 70%; background: var(--amber); box-shadow: 0 0.12em 0 -0.02em var(--rust); }
+.ms-line { margin-top: 0.55em; font: italic 1.32em var(--sans); color: #f2ead8; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 0.8em rgba(0, 0, 0, 0.6); }
+@keyframes ms {
+  0% { opacity: 0; transform: translate(-50%, -0.5em) scale(1.35); }
+  7% { opacity: 1; transform: translate(-50%, 0) scale(0.96); }
+  11% { transform: translate(-50%, 0) scale(1); }
+  86% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -0.25em) scale(1); }
+}
+
+/* Cartelitos y FPS */
+.toasts { position: absolute; top: 4.5vh; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 0.4em; }
+.toast { padding: 0.4em 1em; font: 500 1em var(--cond); color: var(--cream); background: rgba(16, 14, 11, 0.72); border-radius: 0.3em; animation: pin 0.4s ease both; }
+.toast.out { animation: pout 0.5s ease-in forwards; }
+.fps { position: absolute; top: 0.8em; right: 1em; font: 600 0.85em var(--mono); color: #b8e08a; text-shadow: 0 1px 2px #000; }
+.fps.bad { color: #f08a6a; }
+
+/* ───────────── Título ───────────── */
+.scr-title { cursor: pointer; }
+.t-shade {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(90deg, rgba(11, 9, 6, 0.86) 0%, rgba(11, 9, 6, 0.62) 30%, rgba(11, 9, 6, 0.12) 58%, rgba(11, 9, 6, 0) 70%),
+    linear-gradient(0deg, rgba(11, 9, 6, 0.7) 0%, rgba(11, 9, 6, 0) 32%),
+    linear-gradient(180deg, rgba(11, 9, 6, 0.35) 0%, rgba(11, 9, 6, 0) 18%),
+    radial-gradient(ellipse 80% 90% at 60% 45%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.45) 100%);
+}
+.t-main { position: absolute; left: 7vw; top: 47%; transform: translateY(-55%); }
+.decal { position: relative; }
+.decal-title {
+  margin: 0.08em 0 0 -0.04em; font: 700 8.8em/0.84 var(--cond); font-stretch: condensed; letter-spacing: 0.005em; color: var(--cream);
+  transform: skewX(-9deg); transform-origin: 0 100%; white-space: nowrap;
+  mask-image: var(--grunge); mask-size: 3.4em; -webkit-mask-image: var(--grunge); -webkit-mask-size: 3.4em; /* em del título (enorme) */
+  text-shadow: 0.05em 0.045em 0 rgba(150, 52, 32, 0.92);
+  filter: drop-shadow(0 0.03em 0.08em rgba(0, 0, 0, 0.45));
+}
+.decal-title span:last-child { color: var(--cream); }
+/* la bajada, escrita a birome en un pedazo de cinta de papel pegado abajo del logo */
+.t-sub { margin: 0.5em 0 0 1.2em; filter: drop-shadow(0 0.15em 0.2em rgba(0, 0, 0, 0.45)); }
+.t-sub span {
+  display: inline-block; padding: 0.28em 1.3em 0.22em 1.1em; font: 1.42em/1.2 var(--hand); color: var(--pen);
+  background: var(--paper) 0 0 / 18em, var(--tape-bg); transform: rotate(-1.6deg);
+  clip-path: polygon(0 14%, 2% 0, 30% 5%, 70% 0, 98% 6%, 100% 0, 99.2% 40%, 100% 70%, 98.4% 100%, 66% 95%, 30% 100%, 1.6% 94%, 0 72%, 1% 44%);
+}
+.t-start { display: inline-flex; align-items: center; gap: 0.75em; margin-top: 2.7em; font: 600 1.28em var(--cond); letter-spacing: 0.18em; text-transform: uppercase; color: var(--cream); animation: breathe 2.6s ease-in-out infinite; }
+.t-start .g-mouse { width: 1.2em; height: 1.65em; }
+.t-start-g { display: inline-flex; }
+@keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+.t-top { position: absolute; top: 2.2em; right: 2.6em; display: flex; align-items: center; gap: 0.9em; }
+.t-controls {
+  position: absolute; left: 7vw; bottom: 3.2em; display: grid; grid-template-columns: repeat(4, auto); gap: 0.65em 2em;
+  padding-top: 0.9em; border-top: 1px solid rgba(239, 230, 208, 0.16);
+  font: 500 0.95em var(--cond); color: var(--cream-dim); cursor: default;
+}
+.tc-head { grid-column: 1 / -1; font: 700 0.74em var(--cond); letter-spacing: 0.26em; text-transform: uppercase; color: var(--cream-faint); margin-bottom: 0.1em; }
+.tc-row { display: flex; align-items: center; gap: 0.6em; white-space: nowrap; }
+.tc-g { display: inline-flex; align-items: center; gap: 0.18em; }
+.tc-g .g-key { font-size: 0.86em; }
+.t-foot { position: absolute; right: 2.6em; bottom: 3.1em; font: 1.02em var(--hand); color: rgba(239, 230, 208, 0.5); transform: rotate(-1.5deg); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); cursor: default; }
+.t-panel { position: absolute; top: 5.6em; right: 2.6em; cursor: default; }
+.t-panel:not(.open) { display: none; }
+
+/* ───────────── Botones ───────────── */
+/* MENÚS (2026-10-03): el botón principal es un pedazo de CINTA DE PAPEL (crema, puntas rotas); al pasar, se pinta de ámbar.
+   Los secundarios son ETIQUETAS DYMO (cinta plástica negra con letras en relieve), como las que el viejo le pega a todo en el
+   galpón. El papel va en ::before (con clip-path) para que el contorno de foco (teclado/joystick) no quede recortado. */
+.btn {
+  position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 0.65em; padding: 0.62em 1.25em 0.58em; border: none; cursor: pointer;
+  font: 700 0.98em var(--cond); letter-spacing: 0.09em; text-transform: uppercase; color: var(--type); background: none;
+  transition: color 0.15s, transform 0.14s cubic-bezier(0.2, 0.9, 0.3, 1.3), filter 0.15s;
+}
+.btn::before, .btn::after {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  clip-path: polygon(0 10%, 1.4% 0, 40% 4%, 98.6% 1%, 100% 9%, 99.3% 38%, 100% 66%, 98.8% 100%, 60% 96%, 1.6% 100%, 0 86%, 0.8% 52%);
+}
+.btn::before { background: var(--paper) 0 0 / 18em, linear-gradient(178deg, #f1e7c9, #dccda5); }
+.btn::after { z-index: -2; background: rgba(0, 0, 0, 0.42); translate: 0.1em 0.2em; }
+.btn:hover { transform: translateY(-0.08em) rotate(-0.6deg); }
+.btn:hover::before { background: var(--paper) 0 0 / 18em, linear-gradient(178deg, #f2c46c, #e09f40); }
+.btn:active { transform: translateY(0.06em); transition-duration: 0.05s; }
+/* Dymo: negra, brillosa, letras blancas con relieve; se inclina apenas, cada una distinto */
+.btn.ghost, .segbtn {
+  color: #f1eee6; border-radius: 0.12em;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 38%, rgba(0, 0, 0, 0) 52%), linear-gradient(180deg, #262625, #111 70%, #0b0b0b);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.7), 0 0.12em 0.3em rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(239, 230, 208, 0.13);
+}
+.btn.ghost { letter-spacing: 0.17em; text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.95), 0 1px 0 rgba(255, 255, 255, 0.22); rotate: var(--tilt, -0.4deg); }
+.btn.ghost::before, .btn.ghost::after { display: none; }
+.btn.ghost:nth-child(2n) { --tilt: 0.5deg; } .btn.ghost:nth-child(3n) { --tilt: -0.8deg; }
+.btn.ghost:hover { color: var(--amber); transform: translateY(-0.08em); }
+.btn.small { font-size: 0.86em; padding: 0.5em 1em 0.46em; }
+.btn .g-key { font-size: 0.72em; }
+.gamepad .btn-g { display: none; }
+
+.segbtn { display: inline-flex; overflow: hidden; }
+.segbtn button { position: relative; padding: 0.42em 0.9em 0.38em; border: none; background: transparent; color: rgba(241, 238, 230, 0.55); cursor: pointer; font: 700 0.86em var(--cond); letter-spacing: 0.14em; text-transform: uppercase; text-shadow: 0 -1px 0 #000; transition: color 0.15s; }
+.segbtn button + button { box-shadow: inset 1px 0 0 rgba(0, 0, 0, 0.8), inset 2px 0 0 rgba(255, 255, 255, 0.06); }
+.segbtn button:hover:not(.on) { color: #f1eee6; }
+.segbtn button.on { color: var(--amber); }
+.segbtn button.on::after { content: ''; position: absolute; left: 0.9em; right: 0.9em; bottom: 0.2em; height: 0.12em; background: var(--amber); }
+.segbtn .circ { display: none; }
+
+/* ───────────── Paneles (opciones / controles) ───────────── */
+/* MENÚS (2026-10-03): opciones, controles y partidas son HOJAS DE PAPEL: páginas del manual del tractor ("LUCHADOR 12/42 ·
+   Manual del usuario", con número de página) y el cuaderno de trabajos. Tinta de imprenta, lo elegido redondeado con birome,
+   reglas impresas en los deslizadores, aros de mate y algún dedazo de grasa. Sin backdrop-filter (no cuesta nada por cuadro). */
+.paper {
+  color: var(--type);
+  background: var(--stain-bg, linear-gradient(transparent, transparent)), var(--smudge-bg, linear-gradient(transparent, transparent)), var(--paper) 0 0 / 22em, var(--paper-bg);
+  box-shadow: inset 0 0 2.6em rgba(122, 88, 38, 0.2), inset 0 0 0.3em rgba(122, 88, 38, 0.25), 0 0.9em 2.2em rgba(0, 0, 0, 0.45), 0 0.12em 0.3em rgba(0, 0, 0, 0.35);
+  border-radius: 0.1em;
+}
+.panel {
+  --rot: 0.6deg;
+  width: 32em; max-height: calc(100vh - 8em); overflow: auto; padding: 1.15em 1.6em 1.3em; transform: rotate(var(--rot));
+  scrollbar-width: thin; scrollbar-color: rgba(36, 31, 25, 0.3) transparent;
+}
+.panel.opts { --stain-bg: var(--stain) no-repeat right -3.2em bottom -3.4em / 11em 11em; --smudge-bg: var(--smudge) no-repeat 0.4em 58% / 4.6em 4.6em; }
+.panel.ctrls { --rot: -0.5deg; --stain-bg: var(--stain2) no-repeat left -4em top 38% / 10em 10em; }
+.panel.saves { --rot: -0.4deg; --stain-bg: var(--stain2) no-repeat right -2.5em top -3em / 9em 9em; }
+.panel.in { animation: paperin 0.48s cubic-bezier(0.2, 0.9, 0.3, 1.12) both; }
+@keyframes paperin { from { opacity: 0; transform: translate(1.6em, -0.5em) rotate(calc(var(--rot) + 3.5deg)) scale(1.03); } 55% { opacity: 1; } to { opacity: 1; transform: rotate(var(--rot)); } }
+.panel-head {
+  display: grid; grid-template-columns: 1fr auto; grid-template-areas: "kick pg" "title x"; align-items: end; column-gap: 1em;
+  padding-bottom: 0.3em; margin-bottom: 0.3em; border-bottom: 3px double rgba(36, 31, 25, 0.75);
+}
+.ph-kick { grid-area: kick; font: 600 0.66em var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--type-faint); }
+.ph-pg { grid-area: pg; justify-self: end; font: 0.66em var(--mono); color: var(--type-faint); }
+.ph-title { grid-area: title; font: 700 1.9em/1 var(--cond); font-stretch: condensed; letter-spacing: 0.02em; text-transform: uppercase; color: var(--type); }
+.panel-head .x { grid-area: x; justify-self: end; background: none; border: none; color: var(--type-faint); font: 700 1.05em var(--cond); cursor: pointer; padding: 0.2em 0.35em; border-radius: 0.15em; transition: color 0.15s, transform 0.15s; }
+.panel-head .x:hover { color: var(--red-ink); transform: rotate(90deg); }
+.opt-sec { margin: 1.05em 0 0.25em; font: 700 0.72em var(--cond); letter-spacing: 0.24em; text-transform: uppercase; color: var(--red-ink); }
+.panel .opt-sec::before { content: '§'; margin-right: 0.35em; letter-spacing: 0; }
+.opt-row { display: flex; align-items: center; justify-content: space-between; gap: 1em; padding: 0.42em 0; border-bottom: 1px dotted rgba(36, 31, 25, 0.28); font: 400 0.98em var(--sans); color: var(--type); }
+.opt-ctl { display: flex; align-items: center; gap: 0.75em; }
+/* (QA demo 2026-10-14) el display:flex de .opt-row le ganaba al atributo hidden: la fila "Realidad virtual" salía vacía en el .exe sin
+   casco y "Mis canciones" en la pausa de la práctica (sin radio). Las secciones (.opt-sec) igual. */
+.opt-row[hidden], .opt-sec[hidden] { display: none; }
+/* EXPERIMENTAL (2026-10-25, demo): sello chico para volante y VR + aviso corto debajo del nombre */
+.exp-tag { display: inline-block; margin-left: 0.55em; padding: 0.08em 0.4em 0.04em; border: 1px solid var(--red-ink); border-radius: 0.15em; font: 600 0.62em var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--red-ink); vertical-align: 0.2em; transform: rotate(-2deg); opacity: 0.85; }
+.ph-title .exp-tag { font-size: 0.32em; vertical-align: 0.6em; font-stretch: normal; }
+.exp-note { display: block; margin: 0.1em 0 0; font: 0.88em var(--hand); color: var(--pen); opacity: 0.85; }
+p.exp-note { margin: 0.2em 0 0.4em; font-size: 0.95em; }
+.opt-hint { flex: 1; text-align: right; font: 0.98em var(--hand); color: var(--pen); opacity: 0.75; } /* ESCRITORIO: "Se aplica al reiniciar el juego." */
+.opt-row output { min-width: 3.6em; text-align: right; font: 600 0.92em var(--mono); color: var(--type); }
+/* CHAT DE VOZ (2026-10-13, src/ui/voiceopts.js): el nivel del micrófono al probar (verde = la detección de voz te da paso) */
+.v-meter { position: relative; width: 8em; height: 0.55em; border: 1px solid rgba(36, 31, 25, 0.6); background: rgba(255, 255, 255, 0.25); overflow: hidden; }
+.v-meter i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(236, 164, 52, 0.75); transition: width 0.05s linear; }
+.v-meter i.open { background: rgba(70, 150, 60, 0.85); }
+.opt-row.v-dep.v-off { opacity: 0.45; }
+.v-mic { max-width: 17em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.opt-row .v-hint { text-align: left; font-size: 0.9em; }
+/* deslizador = regla impresa + resaltador ámbar hasta el valor + perilla roja como la de la palanca del plato */
+.opt-row input[type=range] { -webkit-appearance: none; appearance: none; width: 11.5em; height: 1.6em; margin: 0; background: transparent; cursor: pointer; pointer-events: auto; }
+.opt-row input[type=range]::-webkit-slider-runnable-track {
+  height: 0.85em;
+  background:
+    linear-gradient(90deg, rgba(236, 164, 52, 0.62) var(--p, 50%), transparent var(--p, 50%)) 0 0.18em / 100% 0.5em no-repeat,
+    linear-gradient(rgba(36, 31, 25, 0.8), rgba(36, 31, 25, 0.8)) 0 100% / 100% 1.5px no-repeat,
+    repeating-linear-gradient(90deg, rgba(36, 31, 25, 0.55) 0 1px, transparent 1px 10%) 0 100% / 100% 0.42em no-repeat;
+}
+.opt-row input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 0.78em; height: 1.45em; margin-top: -0.32em; border-radius: 0.22em;
+  background: linear-gradient(90deg, #7a2416 0%, #c4462c 42%, #a3341f 70%, #6e1f13 100%);
+  box-shadow: 0 0.12em 0.2em rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.35); transition: transform 0.12s;
+}
+.opt-row input[type=range]:hover::-webkit-slider-thumb, .opt-row input[type=range]:focus::-webkit-slider-thumb { transform: scale(1.12); }
+.opt-row input[type=range]::-moz-range-track { height: 1.5px; background: rgba(36, 31, 25, 0.8); }
+.opt-row input[type=range]::-moz-range-progress { height: 0.5em; background: rgba(236, 164, 52, 0.62); }
+.opt-row input[type=range]::-moz-range-thumb { width: 0.78em; height: 1.45em; border: none; border-radius: 0.22em; background: #b13c25; }
+/* opciones de una lista: texto de imprenta; la elegida, encerrada con birome (el redondel se dibuja al elegirla) */
+.paper .segbtn { gap: 0.25em; overflow: visible; background: none; box-shadow: none; border-radius: 0; }
+.paper .segbtn button { padding: 0.36em 0.7em 0.32em; color: var(--type-faint); text-shadow: none; letter-spacing: 0.1em; font-size: 0.9em; transition: color 0.15s; }
+.paper .segbtn button + button { box-shadow: none; }
+/* (2026-11-07, GRÁFICOS A GUSTO) filas con muchas opciones (Calidad, Límite de fps) en la hoja angosta de la demo: los botones bajan de
+   renglón enteros en vez de partir la palabra o desbordar la hoja */
+.paper .opt-row .segbtn { flex-wrap: wrap; justify-content: flex-end; row-gap: 0.3em; }
+.paper .opt-row .segbtn button { white-space: nowrap; }
+.paper .segbtn button:hover:not(.on) { color: var(--type); }
+.paper .segbtn button.on { color: var(--type); }
+.paper .segbtn button.on::after { display: none; }
+.paper .segbtn .circ { display: block; position: absolute; left: calc(-0.18em - 5%); top: -0.12em; width: calc(100% + 0.36em + 10%); height: calc(100% + 0.24em); overflow: visible; pointer-events: none; } /* (2026-10-14) un 5 % más de cada lado: con palabras largas (Sprachaktivierung) el óvalo cortaba la primera y la última letra */
+.circ path { fill: none; stroke: var(--pen); stroke-width: 2.3; stroke-linecap: round; stroke-dasharray: 1 1.2; stroke-dashoffset: 1; opacity: 0.88; transition: stroke-dashoffset 0.12s ease-in; }
+.segbtn button.on .circ path { stroke-dashoffset: 0; transition: stroke-dashoffset 0.42s cubic-bezier(0.45, 0.1, 0.4, 1); }
+.panel-foot { margin-top: 1em; font: 1.05em var(--hand); color: var(--pen); opacity: 0.8; transform: rotate(-0.8deg); }
+/* OPCIONES POR PESTAÑAS (2026-11-01, sólo el juego completo; ui.js OPTS_TABS): las páginas apiladas en la misma celda (la hoja mide
+   lo que la más alta y no salta al cambiar), la elegida a la vista. LB / RB con joystick: los glifos sólo navegando con mando. */
+.panel.opts.tabbed { width: 40em; }
+.panel.opts.tabbed:not(.has-more) > .more-hint { display: none; } /* (la sombra de "sigue abajo" corría la hoja 1,3 em: sólo con hoja por ver) */
+.opt-pages { display: grid; }
+.opt-page { grid-area: 1 / 1; min-width: 0; }
+.opt-page.off { visibility: hidden; pointer-events: none; }
+.opt-page > .opt-sec:first-child { margin-top: 0.55em; }
+.opt-tabs { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.15em 0.1em; padding: 0.4em 0 0.5em; margin-bottom: 0.15em; border-bottom: 1px solid rgba(36, 31, 25, 0.45); }
+/* (Tomás eligió la A entre 3) índice impreso arriba, la elegida encerrada con birome como las opciones de una lista */
+.opt-tab { position: relative; background: none; border: none; cursor: pointer; padding: 0.4em 0.5em 0.36em; font: 700 0.9em var(--cond); letter-spacing: 0.06em; text-transform: uppercase; color: var(--type-faint); white-space: nowrap; transition: color 0.15s; }
+.opt-tab:hover, .opt-tab.on { color: var(--type); }
+.opt-tab .circ { display: block; position: absolute; left: calc(-0.18em - 5%); top: -0.12em; width: calc(100% + 0.36em + 10%); height: calc(100% + 0.24em); overflow: visible; pointer-events: none; }
+.opt-tab.on .circ path { stroke-dashoffset: 0; transition: stroke-dashoffset 0.42s cubic-bezier(0.45, 0.1, 0.4, 1); }
+.opt-tabkey { display: none; align-items: center; font-size: 0.8em; }
+.padnav .opt-tabkey { display: inline-flex; }
+
+.ctrl-grid { display: grid; grid-template-columns: 1fr auto auto; gap: 0.1em 1.4em; align-items: center; font: 400 0.95em var(--sans); }
+.cg-h { padding: 0.4em 0 0.5em; font: 700 0.7em var(--cond); letter-spacing: 0.2em; text-transform: uppercase; color: var(--red-ink); }
+.cg-a, .cg-k, .cg-p { padding: 0.36em 0; border-bottom: 1px dotted rgba(36, 31, 25, 0.28); min-height: 2.35em; display: flex; align-items: center; }
+.cg-k, .cg-p { gap: 0.25em; }
+.cg-k .g-key, .cg-p .g-pad { font-size: 0.8em; }
+/* teclas y mouse sobre papel */
+.paper .g-mouse { color: var(--type); filter: none; }
+.paper .g-txt { color: var(--type-faint); }
+.paper .g-key { box-shadow: 0 0.12em 0 #8b8169, 0 0.18em 0.25em rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 0 0 1px rgba(36, 31, 25, 0.35); }
+.paper .g-pad.dpad svg { color: var(--type); }
+/* en el papel los botones son todos Dymo: negra = principal, azul = secundaria, roja = borrar */
+.paper .btn { color: #f1eee6; text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.95), 0 1px 0 rgba(255, 255, 255, 0.2); letter-spacing: 0.16em; border-radius: 0.12em; rotate: var(--tilt, -0.5deg);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 38%, rgba(0, 0, 0, 0) 52%), linear-gradient(180deg, #2a2a29, #121212 70%, #0b0b0b);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.7), 0 0.1em 0.18em rgba(0, 0, 0, 0.45); }
+.paper .btn::before, .paper .btn::after { display: none; }
+.paper .btn.ghost { background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.05) 38%, rgba(0, 0, 0, 0) 52%), linear-gradient(180deg, #2f4f8f, #1d3466 70%, #172a54); }
+.paper .btn.sv-del { background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.05) 38%, rgba(0, 0, 0, 0) 52%), linear-gradient(180deg, #a6301d, #7f2113 70%, #6a1b10); }
+.paper .btn:hover { color: #fff; filter: brightness(1.3); transform: translateY(-0.08em); }
+
+/* ───────────── Pausa ───────────── */
+/* MENÚS (2026-10-03): la pausa es el ANOTADOR del viejo (hoja cuadriculada con el lomo de goma roja, rota abajo), con el sello
+   PAUSA, la frase a birome, el menú en letra de imprenta y lo que llevás anotado con palitos. Sin blur: sombra fija. */
+.p-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10, 9, 7, 0.82) 0%, rgba(10, 9, 7, 0.6) 34%, rgba(10, 9, 7, 0.42) 100%), radial-gradient(ellipse 70% 80% at 65% 50%, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.35) 100%); }
+.p-left {
+  position: absolute; left: 6vw; top: 50%; width: 23em; padding: 2.6em 2.3em 2.7em 2.6em;
+  transform: translateY(-50%) rotate(-1.3deg); filter: drop-shadow(0 0.8em 1.2em rgba(0, 0, 0, 0.5)) drop-shadow(0 0.1em 0.15em rgba(0, 0, 0, 0.4));
+}
+.pad::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background:
+    var(--stain) no-repeat right -3.5em bottom 2.5em / 10em 10em, var(--smudge) no-repeat 72% 8% / 4.4em 4.4em,
+    linear-gradient(rgba(64, 96, 168, 0.13) 1px, transparent 1px) 0 0.6em / 1.15em 1.15em,
+    linear-gradient(90deg, rgba(64, 96, 168, 0.13) 1px, transparent 1px) 0.4em 0 / 1.15em 1.15em,
+    var(--paper) 0 0 / 22em, var(--paper-bg);
+  box-shadow: inset 0 0 2.4em rgba(122, 88, 38, 0.18);
+  clip-path: polygon(0 0, 100% 0, 100% 97.2%, 96% 98.6%, 91% 97.4%, 86% 99.2%, 80% 97.8%, 73% 99.5%, 67% 97.6%, 60% 99%, 53% 97.3%, 46% 99.4%, 40% 97.9%, 33% 99.2%, 26% 97.5%, 19% 99.6%, 12% 97.8%, 6% 99.3%, 0 97.6%);
+}
+.pad::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1.05em; z-index: -1; background: var(--grain), linear-gradient(180deg, #8a2d1f, #6b2117 70%, #4f1810); box-shadow: 0 0.08em 0.12em rgba(0, 0, 0, 0.35); }
+.p-title {
+  display: inline-block; margin: 0 0 0 -0.08em; padding: 0.08em 0.32em 0.02em; font: 700 3.5em/1 var(--cond); font-stretch: condensed; letter-spacing: 0.07em;
+  color: var(--stamp); border: 0.08em solid var(--stamp); border-radius: 0.08em; transform: rotate(-4deg); opacity: 0.86; mix-blend-mode: multiply;
+  mask-image: var(--grunge); mask-size: 7em; -webkit-mask-image: var(--grunge); -webkit-mask-size: 7em;
+}
+.p-line { margin: 0.5em 0 1.1em; font: 1.32em/1.2 var(--hand); color: var(--pen); }
+.p-menu { display: flex; flex-direction: column; align-items: flex-start; gap: 0.05em; }
+.mitem {
+  position: relative; padding: 0.1em 0 0.14em; border: none; cursor: pointer; text-align: left;
+  font: 700 1.78em var(--cond); font-stretch: condensed; letter-spacing: 0.03em; text-transform: uppercase; color: var(--type);
+  background: var(--pen-line) no-repeat 0 94% / 0% 0.42em;
+  transition: color 0.15s, transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1), background-size 0.28s ease-out;
+}
+/* flechita a birome que aparece al lado; el subrayado se dibuja de izquierda a derecha */
+.mitem::before { content: ''; position: absolute; left: -1.4em; top: 50%; width: 1.15em; height: 0.6em; margin-top: -0.32em; background: var(--pen-arrow) no-repeat center / contain; transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.2s ease-out; }
+.mitem:hover, .mitem.sel, #ui.padnav .mitem:focus { transform: translateX(0.18em); background-size: 100% 0.42em; }
+.mitem:hover::before, .mitem.sel::before, #ui.padnav .mitem:focus::before { transform: scaleX(1); }
+#ui.padnav .mitem:focus { outline: none; }
+.mitem.danger { margin-top: 0.6em; font-size: 1.15em; color: var(--red-ink); }
+.mitem.danger.armed { animation: armedWob 0.35s ease-out; text-decoration: underline wavy rgba(176, 50, 31, 0.7); text-underline-offset: 0.18em; }
+@keyframes armedWob { 25% { translate: -0.12em 0; } 50% { translate: 0.1em 0; } 75% { translate: -0.05em 0; } }
+.p-stats { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center; gap: 0.2em 1.4em; margin-top: 1.5em; padding-top: 0.75em; background: var(--pen-rule) no-repeat 0 0 / 100% 0.5em; font: 1.1em/1.3 var(--hand); color: var(--pen); }
+.p-stats b { font: 700 1.05em var(--hand); color: var(--pen); margin-right: 0.1em; }
+/* (2026-10-09) cada dato en un renglón: en ultrawide "00:20 de / trabajo" y "20,0 % / perfección" se partían (las dos columnas no
+   entraban en el anotador). Columnas más juntas y letra apenas más chica: entra hasta con "1:02:03 de trabajo" y "100,0 % perfección"
+   (probado de 1280×720 a 5120×1440, ES y EN); nowrap por las dudas, así nunca se parte un dato. */
+.p-stats { column-gap: 0.9em; font-size: 1.02em; }
+.p-stats > span, .sv-stats > span { white-space: nowrap; }
+.ps-tally { display: inline-flex; align-items: center; gap: 0.35em; }
+.p-stats .tally { stroke: var(--pen); height: 1.05em; }
+.p-right { position: absolute; right: 6vw; top: 50%; transform: translateY(-50%); }
+.p-right:not(.open) { display: none; }
+
+/* ───────────── Recibo (fin del trabajo) ───────────── */
+/* (2026-10-03) arriba a la derecha: centrada en vertical pisaba el tablero a 1280×720 */
+.card-wrap { position: absolute; right: 5vw; top: 2em; display: flex; flex-direction: column; align-items: center; gap: 1.1em; opacity: 0; visibility: hidden; }
+.card-wrap.show { opacity: 1; visibility: visible; pointer-events: auto; }
+.card-wrap.dim { opacity: 0 !important; visibility: hidden; }
+.card-btns { display: flex; gap: 0.7em; }
+.receipt-holder { position: relative; }
+.receipt {
+  --z: 0.6em;
+  position: relative; width: 19.5em; padding: 1.4em 1.35em calc(1.5em + var(--z)); color: #2b2823;
+  font: 0.92em/1.5 var(--mono);
+  background: var(--grain), linear-gradient(180deg, #f3efe5 0%, #ebe5d6 70%, #e6dfcd 100%);
+  transform: rotate(1.6deg);
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(var(--z) * 2) 100%;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(var(--z) * 2) 100%;
+}
+.receipt-holder { filter: drop-shadow(0 0.7em 1.2em rgba(0, 0, 0, 0.5)); }
+.rc-logo { text-align: center; font: 700 2em/1 var(--cond); font-stretch: condensed; letter-spacing: 0.06em; }
+.rc-c { text-align: center; font-size: 0.86em; }
+.rc-hr { margin: 0.55em 0; border-top: 1px dashed rgba(43, 40, 35, 0.55); }
+.rc-hr.dbl { border-top: 3px double rgba(43, 40, 35, 0.6); }
+.rc-l2 { display: flex; justify-content: space-between; font-size: 0.82em; }
+.rc-l { display: flex; align-items: baseline; gap: 0.35em; }
+.rc-l i { flex: 1; border-bottom: 1px dotted rgba(43, 40, 35, 0.45); transform: translateY(-0.28em); }
+.rc-verdict span { font-weight: 700; }
+.rc-total { font-size: 1.15em; font-weight: 700; }
+.rc-thanks { margin-top: 0.7em; font-style: italic; }
+.rc-barcode { display: block; width: 78%; height: 2.4em; margin: 0.9em auto 0; fill: #2b2823; opacity: 0.85; }
+.rc-stamp {
+  position: absolute; right: 1.5em; bottom: 0.75em; padding: 0.08em 0.4em; border: 0.14em solid #b4382a; border-radius: 0.15em;
+  font: 700 2.3em/1 var(--cond); font-stretch: condensed; letter-spacing: 0.05em; color: #b4382a; transform: rotate(-14deg); opacity: 0.82;
+  mask-image: var(--grunge); mask-size: 9em; -webkit-mask-image: var(--grunge); -webkit-mask-size: 9em; mix-blend-mode: multiply;
+}
+.card-wrap.show .rc-stamp { animation: stamp 0.45s 0.75s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+@keyframes stamp { from { opacity: 0; transform: rotate(-14deg) scale(2.2); } to { opacity: 0.82; transform: rotate(-14deg) scale(1); } }
+
+/* ───────────── "Clic para seguir" (mouse suelto) ───────────── */
+.catcher { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(10, 9, 7, 0.38); pointer-events: auto; cursor: pointer; }
+.catcher.show { display: flex; }
+.catcher-box { display: flex; align-items: center; gap: 0.8em; padding: 0.8em 1.5em; border-radius: 0.35em; background: var(--panel); border-left: 3px solid var(--amber); font: 600 1.3em var(--cond); letter-spacing: 0.14em; text-transform: uppercase; color: var(--cream); }
+.catcher-box .g-mouse { width: 1.1em; height: 1.5em; }
+
+@media (max-aspect-ratio: 4/3) {
+  .t-controls { grid-template-columns: repeat(2, auto); }
+  .t-foot { display: none; }
+}
+.ms-num small { font-size: 0.5em; margin-left: 0.03em; }
+
+/* ───────────── Pulido: entradas, LCD con llave, recibo que se imprime, placa de inicio ───────────── */
+@keyframes tIn { from { opacity: 0; translate: -0.7em 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes stripeIn { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.scr-title.show .decal-title { animation: tIn 0.9s 0.3s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.scr-title.show .t-sub { animation: tIn 0.8s 0.95s ease-out both; }
+.scr-title.show .t-start { animation: tIn 0.7s 1.25s ease-out both, breathe 2.6s 2.2s ease-in-out infinite; }
+.scr-title.show .t-controls, .scr-title.show .t-top, .scr-title.show .t-foot { animation: fadeIn 1.2s 1.5s ease both; }
+.scr-pause.show .p-left { animation: padIn 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.1) both; }
+.scr-pause.show .p-title { animation: stampHit 0.38s 0.22s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+@keyframes padIn { from { opacity: 0; translate: -1.5em 0.4em; rotate: -2.5deg; } to { opacity: 1; translate: 0 0; rotate: 0deg; } }
+/* sello que golpea: grande y transparente → baja de golpe y rebota apenas (sirve para cualquier sello con transform propio) */
+@keyframes stampHit { from { opacity: 0; scale: 2; } 70% { opacity: 0.9; scale: 0.94; } to { opacity: 0.86; scale: 1; } }
+.scr-pause.show .p-line { animation: fadeIn 0.6s 0.15s both; }
+.scr-pause.show .mitem { animation: tIn 0.45s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.scr-pause.show .mitem:nth-child(1) { animation-delay: 0.06s; } .scr-pause.show .mitem:nth-child(2) { animation-delay: 0.1s; }
+.scr-pause.show .mitem:nth-child(3) { animation-delay: 0.14s; } .scr-pause.show .mitem:nth-child(4) { animation-delay: 0.18s; }
+.scr-pause.show .p-stats { animation: fadeIn 0.6s 0.25s both; }
+
+/* LCD: apagado sin llave; al arrancar se prenden todos los segmentos un instante */
+.lcd.off .seg-d .on, .lcd.off .deck-notches i.on { opacity: 0.075; }
+.lcd.off .seg-colon i { opacity: 0.1; }
+.lcd.boot .seg-d polygon, .lcd.boot .seg-d circle, .lcd.boot .ann, .lcd.boot .deck-notches i, .lcd.boot .seg-colon i { opacity: 0.9 !important; }
+
+/* El recibo sale de a renglones, como de una impresora térmica; después el sello */
+@keyframes print { from { clip-path: inset(0 0 100% 0); translate: 0 -2em; } to { clip-path: inset(0 0 -1em 0); translate: 0 0; } }
+.card-wrap.show { animation: fadeIn 0.25s ease both; }
+.card-wrap.show .receipt { animation: print 1.25s 0.2s steps(20, end) both; }
+.card-wrap.show .rc-stamp { animation-delay: 1.55s; }
+.card-wrap.show .card-btns { animation: tIn 0.5s 1.7s ease-out both; }
+
+/* Placa de inicio */
+.chyron { position: absolute; left: 2.6em; top: 2.4em; padding: 0.5em 3.5em 0.6em 0.85em; border-left: 0.22em solid var(--amber); opacity: 0; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7); background: linear-gradient(90deg, rgba(12, 10, 8, 0.62) 0%, rgba(12, 10, 8, 0.35) 60%, rgba(12, 10, 8, 0) 100%); }
+.chyron.show { animation: chyron 6s 0.6s ease both; }
+.ch-1 { font: 700 1.55em var(--cond); font-stretch: condensed; letter-spacing: 0.12em; color: var(--cream); }
+.ch-2 { margin-top: 0.15em; font: italic 1.05em var(--sans); color: rgba(239, 230, 208, 0.86); }
+@keyframes chyron { 0% { opacity: 0; translate: -0.6em 0; } 10% { opacity: 1; translate: 0 0; } 82% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ───────────── Dos patios: elección, nota del cliente, perfección, entregar, resultado ───────────── */
+/* Título: los patios, lado a lado */
+/* MENÚS (2026-10-03): cada patio es una ORDEN DE TRABAJO de papel pegada con cinta, con el croquis del patio a birome.
+   Al pasar el mouse (o el foco) se endereza, se levanta y se subraya el nombre a birome. El trabado lleva el sello rojo
+   "TODAVÍA NO" (golpea al aparecer y otra vez si se lo toca); el que se juega, una etiqueta Dymo "▶ JUGAR". */
+.t-levels { display: flex; gap: 1.5em; margin-top: 1.6em; padding-left: 0.2em; cursor: default; }
+.t-main { top: 46%; }
+.lvl {
+  --r: -1.2deg;
+  position: relative; display: grid; grid-template-columns: 7.4em 1fr; column-gap: 0.95em; align-items: start; width: 23em; min-height: 8.6em;
+  padding: 0.95em 1.05em 1em 0.85em; text-align: left; cursor: pointer; color: var(--type); border: none; border-radius: 0.08em;
+  background: var(--paper) 0 0 / 20em, linear-gradient(174deg, #f2ead6 0%, #e7dcc0 100%);
+  box-shadow: inset 0 0 1.8em rgba(122, 88, 38, 0.22), 0 0.5em 1.1em rgba(0, 0, 0, 0.45), 0 0.1em 0.2em rgba(0, 0, 0, 0.4);
+  transform: rotate(var(--r)); transition: transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.25), box-shadow 0.24s;
+  --focus: var(--amber);
+}
+.lvl + .lvl { --r: 0.9deg; }
+.lvl + .lvl + .lvl { --r: -0.5deg; } /* la cancha (2026-10-04): tercera orden de trabajo */
+.lvl:hover, #ui.padnav .lvl:focus { transform: rotate(0deg) translateY(-0.3em); box-shadow: inset 0 0 1.8em rgba(122, 88, 38, 0.22), 0 0.9em 1.8em rgba(0, 0, 0, 0.5), 0 0.15em 0.3em rgba(0, 0, 0, 0.4); }
+#ui.padnav .lvl:focus { outline: 2px solid var(--amber); outline-offset: 4px; }
+.lvl-tape {
+  position: absolute; top: -0.62em; left: 50%; width: 5.6em; height: 1.35em; margin-left: -2.8em; transform: rotate(-3deg);
+  background: linear-gradient(180deg, rgba(240, 231, 196, 0.8), rgba(222, 210, 168, 0.74));
+  clip-path: polygon(0 8%, 4% 0, 9% 10%, 14% 0, 86% 0, 91% 9%, 96% 0, 100% 10%, 100% 92%, 95% 100%, 90% 90%, 85% 100%, 15% 100%, 10% 91%, 5% 100%, 0 90%);
+}
+.lvl + .lvl .lvl-tape { transform: rotate(4deg); left: 42%; }
+.lvl + .lvl + .lvl .lvl-tape { transform: rotate(-5deg); left: 56%; }
+.lvl-sk {
+  grid-row: 1 / span 2; width: 7.4em; height: 5.2em; margin-top: 0.15em; color: var(--pen);
+  background: linear-gradient(rgba(64, 96, 168, 0.12) 1px, transparent 1px) 0 0 / 0.55em 0.55em, linear-gradient(90deg, rgba(64, 96, 168, 0.12) 1px, transparent 1px) 0 0 / 0.55em 0.55em, rgba(255, 255, 255, 0.28);
+  box-shadow: 0 0 0 1px rgba(36, 31, 25, 0.12);
+}
+.sketch { display: block; width: 100%; height: 100%; overflow: visible; padding: 0.25em; }
+.sk-t { font-family: var(--hand); }
+.lvl-body { display: flex; flex-direction: column; min-width: 0; }
+.lvl-kick { font: 600 0.6em var(--mono); letter-spacing: 0.06em; color: var(--type-faint); }
+.lvl-name {
+  width: fit-content; margin-top: 0.15em; padding-bottom: 0.1em; font: 700 1.36em/1.05 var(--cond); font-stretch: condensed; letter-spacing: 0.03em; text-transform: uppercase;
+  background: var(--pen-line) no-repeat 0 100% / 0% 0.38em; transition: background-size 0.3s ease-out;
+}
+.lvl:hover .lvl-name, #ui.padnav .lvl:focus .lvl-name { background-size: 100% 0.38em; }
+.lvl-sub { margin-top: 0.22em; font: 1.02em/1.18 var(--hand); color: var(--pen); }
+.lvl-rec { margin-top: 0.45em; display: flex; align-items: center; gap: 0.35em; min-height: 1.4em; }
+.lvl-rt { font: 1em var(--hand); color: var(--pen); }
+.lvl-rt b { font-weight: 700; padding: 0 0.15em; background: linear-gradient(transparent 55%, rgba(247, 204, 66, 0.6) 55% 92%, transparent 92%); }
+.lvl-rt.faint { font: italic 0.82em var(--sans); color: var(--type-faint); }
+.lvl-check { font: 700 1.5em/1 var(--hand); color: #2f6e27; transform: rotate(-8deg) translateY(-0.05em); }
+.lvl-check + .lvl-rt { color: #2f6e27; }
+.lvl-play {
+  position: absolute; right: -0.5em; bottom: -0.65em; padding: 0.38em 0.85em 0.34em; font: 700 0.74em var(--cond); letter-spacing: 0.2em; text-transform: uppercase;
+  color: #f1eee6; border-radius: 0.12em; transform: rotate(-3deg); text-shadow: 0 -1px 0 #000, 0 1px 0 rgba(255, 255, 255, 0.2);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 38%, rgba(0, 0, 0, 0) 52%), linear-gradient(180deg, #2a2a29, #121212 70%, #0b0b0b);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0.12em 0.25em rgba(0, 0, 0, 0.5); transition: color 0.15s;
+}
+.lvl:hover .lvl-play, #ui.padnav .lvl:focus .lvl-play { color: var(--amber); }
+.lvl-stamp {
+  position: absolute; left: 0.7em; bottom: 0.75em; padding: 0.06em 0.3em 0; font: 700 1.3em/1.05 var(--cond); font-stretch: condensed; letter-spacing: 0.06em;
+  color: var(--stamp); border: 0.12em solid var(--stamp); border-radius: 0.1em; transform: rotate(-8deg); opacity: 0.86; mix-blend-mode: multiply; white-space: nowrap;
+  mask-image: var(--grunge); mask-size: 6em; -webkit-mask-image: var(--grunge); -webkit-mask-size: 6em; pointer-events: none;
+}
+.lvl.locked { cursor: not-allowed; background: var(--paper) 0 0 / 20em, linear-gradient(174deg, #ddd5c2 0%, #cfc4aa 100%); }
+.lvl.locked .lvl-sk { opacity: 0.55; }
+.lvl.locked .lvl-sub { color: var(--red-ink); }
+.lvl.locked:hover { transform: rotate(var(--r)) translateY(-0.1em); }
+#ui .scr-title .lvl.nope { animation: lvlnope 0.38s ease; }
+#ui .scr-title .lvl.nope .lvl-stamp { animation: stampHit 0.36s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+@keyframes lvlnope { 20% { translate: -6px 0; } 40% { translate: 5px 0; } 60% { translate: -3px 0; } 80% { translate: 2px 0; } }
+.t-levels + .t-start { margin-top: 1.6em; }
+.scr-title.show .lvl { animation: dropIn 0.55s 1s cubic-bezier(0.2, 0.9, 0.3, 1.15) both; }
+.scr-title.show .lvl + .lvl { animation-delay: 1.12s; }
+.scr-title.show .lvl + .lvl + .lvl { animation-delay: 1.24s; }
+.scr-title.show .lvl-stamp { animation: stampHit 0.38s 1.65s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+/* DEMO / NIVEL 4 (2026-10-09): la 4ª orden de trabajo (el nivel 4, sin nombre) y los sellos "JUEGO COMPLETO" (lo del juego completo,
+   en la demo) y "PRÓXIMAMENTE" (el nivel 4, en tinta azul de sello). Con 4 cartas, si no entran a lo ancho se angostan solas (flex). */
+.t-levels { max-width: calc(93vw - 1.4em); } /* (el logo, nowrap, ensancha .t-main: sin tope, la 4ª se salía de la pantalla en 1280×720) */
+.t-levels .lvl { min-width: 0; }
+.lvl + .lvl + .lvl + .lvl { --r: 1.1deg; }
+.lvl + .lvl + .lvl + .lvl .lvl-tape { transform: rotate(3deg); left: 47%; }
+.scr-title.show .lvl + .lvl + .lvl + .lvl { animation-delay: 1.36s; }
+.lvl-stamp.full, .lvl-stamp.soon { font-size: 1.12em; line-height: 0.98; white-space: normal; max-width: 6.6em; text-align: center; padding: 0.24em 0.3em 0.02em; } /* (arriba más aire: la máscara del sello corta la tilde de la Ó) */
+.lvl-stamp.soon { --stamp: #2b3f94; font-size: 1.02em; transform: rotate(-6deg); white-space: nowrap; max-width: none; }
+.lvl.lk-soon .lvl-sk { opacity: 0.8; }
+.lvl-name .scratch { display: block; width: 7.4em; height: 1.2em; margin: 0.02em 0 0; color: var(--pen); }
+.lvl-tbd { font: italic 0.8em var(--sans); color: var(--type-faint); }
+.lvl-sub:empty { display: none; } /* (2026-10-09) las cartas trabadas para siempre van sin texto: sólo el sello */
+@keyframes dropIn { from { opacity: 0; translate: 0.4em -1.4em; scale: 1.05; } 60% { opacity: 1; } to { opacity: 1; translate: 0 0; scale: 1; } }
+
+/* ?play=1: sólo el patio elegido */
+.t-quick, #tMenu { display: none; }
+.scr-title.quick .decal, .scr-title.quick .t-sub, .scr-title.quick .t-levels, .scr-title.quick .t-controls, .scr-title.quick .t-foot { display: none; }
+.scr-title.quick .t-quick { display: block; }
+.scr-title.quick #tMenu { display: inline-flex; }
+.tq-kick { font: 700 0.92em var(--cond); letter-spacing: 0.28em; text-transform: uppercase; color: var(--amber); }
+.tq-name {
+  margin: 0.12em 0 0 -0.03em; font: 700 5.6em/0.88 var(--cond); font-stretch: condensed; text-transform: uppercase; color: var(--cream); white-space: nowrap;
+  transform: skewX(-9deg); transform-origin: 0 100%; text-shadow: 0.05em 0.045em 0 rgba(150, 52, 32, 0.92);
+  mask-image: var(--grunge); mask-size: 3.4em; -webkit-mask-image: var(--grunge); -webkit-mask-size: 3.4em;
+}
+.tq-line { margin-top: 0.75em; font: italic 1.38em var(--sans); color: var(--cream-dim); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
+.scr-title.quick .t-main { top: 50%; }
+.scr-title.quick.show .t-quick { animation: tIn 0.8s 0.15s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.scr-title.quick.show .t-start { animation: tIn 0.6s 0.5s ease-out both, breathe 2.6s 1.4s ease-in-out infinite; }
+
+/* HUD: perfección (sólo el encargo) */
+.perf { display: none; align-items: baseline; gap: 0.6em; margin-top: 0.55em; font: 600 0.74em var(--cond); letter-spacing: 0.22em; text-transform: uppercase; color: var(--cream-dim); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); }
+.perf.on { display: flex; }
+.perf-v { display: inline-block; font: 700 2.1em/1 var(--cond); font-stretch: condensed; letter-spacing: 0.01em; color: var(--amber); font-variant-numeric: tabular-nums; }
+.perf-del { display: none; align-items: center; gap: 0.45em; margin-left: 0.5em; padding-left: 0.9em; border-left: 1px solid rgba(239, 230, 208, 0.2); color: var(--cream); letter-spacing: 0.16em; }
+.perf.can-del .perf-del { display: inline-flex; animation: breathe 2.6s ease-in-out infinite; }
+.perf-del .g-key, .perf-del .g-pad { font-size: 1em; letter-spacing: 0.03em; }
+
+/* La nota del cliente (papel de cuaderno, birome, cinta) */
+.note-wrap { position: absolute; right: 3em; top: 8.5vh; opacity: 0; visibility: hidden; filter: drop-shadow(0 0.5em 0.9em rgba(0, 0, 0, 0.45)); }
+.note-wrap.show { visibility: visible; animation: noteIn 0.75s cubic-bezier(0.2, 0.9, 0.3, 1.15) both; }
+.note-wrap.out { visibility: visible; animation: noteOut 0.65s ease-in both; }
+@keyframes noteIn { from { opacity: 0; transform: translate(0.6em, -1.4em) rotate(7deg); } to { opacity: 1; transform: none; } }
+@keyframes noteOut { from { opacity: 1; } to { opacity: 0; transform: translate(1em, -0.6em) rotate(5deg); } }
+.note {
+  --lh: 1.5em;
+  position: relative; width: 23em; padding: 1.35em 1.3em 1.1em 2.35em; font: 1.2em/var(--lh) var(--hand); color: #24325f; text-align: left;
+  background:
+    linear-gradient(90deg, transparent 1.55em, rgba(196, 72, 58, 0.5) 1.55em, rgba(196, 72, 58, 0.5) 1.63em, transparent 1.63em),
+    repeating-linear-gradient(180deg, transparent 0 calc(var(--lh) - 1px), rgba(84, 120, 176, 0.3) calc(var(--lh) - 1px) var(--lh)),
+    var(--grain), linear-gradient(176deg, #f6f0de 0%, #eee5cc 100%);
+  background-origin: border-box, content-box, border-box, border-box; background-position: 0 0, 0 -0.2em, 0 0, 0 0;
+  transform: rotate(2.2deg); border-radius: 0.08em;
+}
+.note::after { content: ''; position: absolute; right: 0; bottom: 0; width: 1.3em; height: 1.3em; background: linear-gradient(315deg, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.1) 50%, #ddd3b6 52%, #e9e0c6 100%); }
+.note-tape {
+  position: absolute; top: -0.75em; left: 50%; width: 6.5em; height: 1.55em; margin-left: -3.25em; transform: rotate(-4deg);
+  background: linear-gradient(180deg, rgba(236, 226, 190, 0.78), rgba(220, 208, 166, 0.72));
+  clip-path: polygon(0 8%, 4% 0, 9% 10%, 14% 0, 86% 0, 91% 9%, 96% 0, 100% 10%, 100% 92%, 95% 100%, 90% 90%, 85% 100%, 15% 100%, 10% 91%, 5% 100%, 0 90%);
+  box-shadow: inset 0 0 0.5em rgba(255, 255, 255, 0.35);
+}
+.note-head { margin-bottom: 0.05em; font-size: 1.05em; }
+.note-l { padding-left: 0.9em; text-indent: -0.9em; }
+.note-l::before { content: '–'; display: inline-block; width: 0.9em; text-indent: 0; }
+.note-sig { text-align: right; padding-right: 0.4em; font-size: 1.05em; }
+/* campo de golf (2026-10-05): el croquis de la cancha con "estás acá" abajo de la nota */
+.note-sk { margin: 0.35em -0.4em 0.1em -0.9em; height: 11.5em; color: #24325f; }
+.note.with-sk { width: 22em; }
+.note.big.with-sk { top: -3.5vh; }
+.note.flat .note-sk { height: 12.5em; }
+.note.flat { width: auto; margin: 0.95em 0.2em 0.6em; font-size: 1.04em; transform: rotate(-0.7deg); box-shadow: 0 0.4em 1em rgba(0, 0, 0, 0.35); }
+.note.flat .note-tape { width: 5em; margin-left: -2.5em; }
+/* campo de golf (2026-10-05): la nota de Rubén + el MACHETE (hoja cuadriculada abrochada: croquis con las zonas a lápiz de color,
+   qué es cada palabra de golf, lo que anotó el viejo en lápiz y la regla de la palanca). Al empezar: el machete a la izquierda. */
+.note-pair { display: flex; flex-direction: row-reverse; align-items: flex-start; gap: 1.1em; }
+.note-pair.big { margin-top: -3vh; }
+.note-pair.big .note { width: 19.5em; }
+.note-pair.flat { flex-direction: column; gap: 0; }
+.note.cheat {
+  --lh: 1.32em; width: 21em; padding: 1.05em 1em 0.9em 1.15em; font-size: 1.02em; transform: rotate(-1.6deg);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(0.9em - 1px), rgba(84, 120, 176, 0.17) calc(0.9em - 1px) 0.9em),
+    repeating-linear-gradient(180deg, transparent 0 calc(0.9em - 1px), rgba(84, 120, 176, 0.17) calc(0.9em - 1px) 0.9em),
+    var(--grain), linear-gradient(170deg, #f7f3e6 0%, #ebe4cf 100%);
+}
+.note-pair.big .note.cheat { width: 21.5em; margin-top: 1.2em; }
+.note.cheat.flat { width: auto; margin: 0.2em 0.5em 0.9em; transform: rotate(0.8deg); }
+.note.cheat .note-head { font-size: 1.06em; margin-bottom: 0.1em; }
+.note.cheat .note-sk { margin: 0.1em -0.6em 0.35em; height: 16.5em; }
+/* lago (2026-10-12): el plano de Marcela es más alto que ancho; los números ①② de la leyenda */
+.note.cheat .note-sk.tall { height: 22em; margin: 0.1em -0.4em 0.35em; }
+.note.cheat.lake .note-head { padding-left: 1.3em; }
+.ch-n { flex: none; display: inline-grid; place-items: center; width: 1.2em; height: 1.2em; box-sizing: border-box; border: 0.1em solid #23368c; border-radius: 50%; font-style: normal; font-weight: 700; font-size: 0.82em; color: #1b2a78; transform: translateY(0.12em) rotate(-4deg); }
+.note-clip { position: absolute; top: -0.85em; left: 1.6em; width: 0.9em; height: 2.6em; border: 0.17em solid #8d9196; border-radius: 0.5em; transform: rotate(8deg);
+  box-shadow: 0 0.1em 0.15em rgba(0, 0, 0, 0.35); }
+.ch-r { display: flex; align-items: baseline; gap: 0.45em; margin: 0.1em 0; }
+.ch-r b { font-weight: 700; }
+.ch-sw { flex: none; width: 1.05em; height: 0.75em; border-radius: 0.2em 0.35em 0.15em 0.3em; transform: translateY(0.08em) rotate(-3deg); box-shadow: inset 0 0 0 1px rgba(36, 50, 95, 0.35); }
+.ch-h { white-space: nowrap; font-weight: 700; color: #1b2a78; }
+.ch-pen { color: #6c6a64; font-size: 0.92em; display: inline-block; transform: rotate(-2deg); }
+.ch-rule { margin-top: 0.45em; padding-top: 0.3em; border-top: 1px dashed rgba(36, 50, 95, 0.3); color: #a2281d; font-size: 0.95em; }
+
+/* Pausa: entregar / ir al encargo / menú, y el panel del encargo */
+.mitem[hidden] { display: none; }
+/* "Entregar" listo: pasado con resaltador */
+.mitem.deliver.ready::after { content: ''; position: absolute; left: -0.18em; right: -0.25em; top: 0.48em; bottom: 0.2em; z-index: -1; background: rgba(247, 204, 66, 0.62); transform: skewX(-10deg) rotate(-0.8deg); border-radius: 0.1em; }
+.mitem.deliver.armed { color: var(--red-ink); font-size: 1.25em; }
+.mitem.danger.small { margin-top: 0.1em; font-size: 0.98em; color: var(--type-dim); }
+.scr-pause.show .mitem:nth-child(5) { animation-delay: 0.22s; } .scr-pause.show .mitem:nth-child(6) { animation-delay: 0.26s; }
+.scr-pause.show .mitem:nth-child(7) { animation-delay: 0.3s; } .scr-pause.show .mitem:nth-child(8) { animation-delay: 0.34s; } .scr-pause.show .mitem:nth-child(9) { animation-delay: 0.38s; }
+/* Panel del encargo en la pausa: rótulo en cinta, la nota pegada y la planilla de "cómo va" en papel */
+.jobp { width: 28em; transform-origin: 100% 50%; }
+/* campo de golf (2026-10-08): nota + "cómo va" a la izquierda y el machete a la derecha (apilado se iba de la pantalla) */
+.jobp.cols { width: 50em; }
+.jobp-cols { display: flex; align-items: flex-start; gap: 1.2em; }
+.jobp-col { flex: 1 1 0; min-width: 0; }
+.jobp.cols .note.cheat.flat { margin-top: 0.6em; }
+.jobp-head { margin: 0 0 -0.2em 1.4em; filter: drop-shadow(0 0.12em 0.18em rgba(0, 0, 0, 0.45)); position: relative; z-index: 2; }
+.jobp-head span {
+  display: inline-block; padding: 0.3em 1.2em 0.24em; font: 700 1.25em var(--cond); font-stretch: condensed; letter-spacing: 0.06em; text-transform: uppercase; color: var(--type);
+  background: var(--paper) 0 0 / 18em, var(--tape-bg); transform: rotate(-2.2deg);
+  clip-path: polygon(0 12%, 3% 0, 50% 6%, 97% 0, 100% 14%, 99% 60%, 100% 100%, 50% 94%, 2% 100%, 0 60%);
+}
+.jobp .note.flat { margin: 0.6em 0.4em 0.9em; }
+.jobp-sheet { padding: 0.5em 1.3em 0.9em; transform: rotate(0.9deg); --stain-bg: var(--stain2) no-repeat right -2.6em bottom -2.8em / 8em 8em; }
+.jobp-sheet .opt-sec { margin-top: 0.5em; }
+.crit { display: grid; grid-template-columns: 1fr 6.5em 4.4em; gap: 0.9em; align-items: center; padding: 0.42em 0; border-bottom: 1px dotted rgba(36, 31, 25, 0.28); }
+.crit-n { font: 600 1em var(--cond); letter-spacing: 0.06em; text-transform: uppercase; }
+.crit-n small { display: block; margin-top: 0.05em; font: italic 400 0.84em var(--sans); letter-spacing: 0; text-transform: none; color: var(--type-faint); }
+.crit-bar { height: 0.55em; border: 1px solid rgba(36, 31, 25, 0.6); background: rgba(255, 255, 255, 0.25); }
+.crit-bar i { display: block; height: 100%; background: repeating-linear-gradient(-55deg, #5f8a34 0 0.18em, rgba(95, 138, 52, 0.35) 0.18em 0.36em); }
+.crit-v { text-align: right; font: 600 0.95em var(--mono); }
+.crit.total { margin-top: 0.25em; border-top: 3px double rgba(36, 31, 25, 0.75); border-bottom: none; }
+.crit.total .crit-n { font-size: 1.2em; }
+.crit.total .crit-v { font: 700 1.7em var(--cond); font-stretch: condensed; color: var(--red-ink); white-space: nowrap; }
+
+/* Fin del tutorial: frase + botones (y con joystick, cómo llegar) */
+.card-cap { max-width: 15em; text-align: center; font: 700 1.55em/1.05 var(--cond); font-stretch: condensed; letter-spacing: 0.03em; text-transform: uppercase; color: var(--cream); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85), 0 0 1em rgba(0, 0, 0, 0.5); }
+.card-pad { display: none; align-items: center; gap: 0.5em; font: 600 0.9em var(--cond); letter-spacing: 0.1em; text-transform: uppercase; color: var(--cream-dim); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
+.gamepad .card-pad { display: flex; }
+.card-wrap.show .card-cap { animation: tIn 0.5s 1.55s ease-out both; }
+.card-wrap.show .card-pad { animation: fadeIn 0.6s 1.9s both; }
+
+/* Resultado del encargo */
+.results { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; pointer-events: none; }
+.results.show { opacity: 1; visibility: visible; pointer-events: auto; animation: fadeIn 0.35s ease both; }
+.res-shade { position: absolute; inset: 0; background: radial-gradient(ellipse 70% 80% at 50% 50%, rgba(10, 9, 7, 0.55), rgba(10, 9, 7, 0.9)); }
+.res-inner { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1.3em; }
+#ui.res-open .scr-pause { opacity: 0 !important; visibility: hidden !important; }
+#ui.res-open .catcher { display: none; }
+.receipt.res { width: 23em; transform: rotate(-1.2deg); }
+.rc-big-l { margin-top: 0.2em; text-align: center; font: 700 0.92em var(--cond); letter-spacing: 0.34em; }
+.rc-big { text-align: center; font: 700 4.8em/0.95 var(--cond); font-stretch: condensed; letter-spacing: -0.01em; }
+.rc-big small { font-size: 0.42em; margin-left: 0.06em; }
+/* campo de golf (2026-10-04): desglose por zona (ZONA · PEDIDO · CORTADO · ALTURA) en el recibo y en "Cómo va" (ui.js zonesHTML) */
+.ztab { margin: 0.15em 0 0.25em; font-size: 0.8em; line-height: 1.45; }
+.zt-r { display: grid; grid-template-columns: 1fr 4.4em 4em 4em; gap: 0.3em; }
+.zt-r span:not(:first-child) { text-align: right; white-space: nowrap; }
+.zt-h { font-size: 0.86em; letter-spacing: 0.05em; text-transform: uppercase; opacity: 0.6; }
+.zt-r .bad { color: var(--red-ink, #a4321f); font-weight: 700; }
+.jobp-sheet .ztab { font: 0.84em/1.5 var(--mono); margin: 0; padding: 0.35em 0 0.3em; border-bottom: 1px dotted rgba(36, 31, 25, 0.28); }
+.rc-why { margin: -0.25em 0 0.2em; font-size: 0.74em; font-style: italic; color: rgba(43, 40, 35, 0.58); }
+.rc-hand { margin: 0.55em 0 0.1em; font: 1.38em/1.28 var(--hand); color: #24325f; transform: rotate(-1.4deg); }
+.rc-ps { display: block; margin-top: 0.3em; font-size: 0.8em; }
+.rc-sig { display: block; margin-top: 0.1em; text-align: right; font-size: 0.85em; }
+.rc-stamp.rec { top: 5.7em; bottom: auto; right: -0.85em; font-size: 1.7em; } /* al lado del número grande, sin tapar renglones */
+.results.show .receipt { animation: print 1.25s 0.2s steps(20, end) both; }
+.results.show .rc-stamp { animation: stamp 0.45s 1.55s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+.results.show .card-btns { animation: tIn 0.5s 1.6s ease-out both; }
+
+
+/* ───────────── El LCD de abajo a la derecha (dash.js). (2026-10-24, TABLERO A LA VISTA) el tablero dibujado alrededor (llave, switches,
+   palanca, radio, la mano con Tab) se fue: se usa todo mirándolo en el tractor 3D. Queda el LCD solo, la cinta de zona y la ayuda de la cruceta. ───────────── */
+.lcd-wrap.dash { right: 1.5em; bottom: 1.5em; }
+.dash .lcd { font-size: 1.1em; }
+/* FLECHA DE LA PRÁCTICA (2026-10-23, src/ui/tutarrow.js): fibrón rojo, como el círculo de la palanca: un redondel alrededor de lo que hay
+   que tocar del tablero y una flecha a mano alzada que se hamaca. Se dibuja al aparecer (el trazo corre). */
+.tut-arrow { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; opacity: 0; transition: opacity 0.22s ease-in;
+  filter: drop-shadow(0 0.07em 0.08em rgba(0, 0, 0, 0.7)); }
+.tut-arrow.on { opacity: 1; transition: opacity 0.08s; }
+.tut-arrow path { fill: none; stroke: #ee4b2b; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: 0; }
+.ta-ring path { stroke-width: 0.27em; opacity: 0.95; }
+.ta-shaft, .ta-head { stroke-width: 4.6; } /* (unidades de la flecha: 100 = su largo, 7,5em) */
+.tut-arrow.draw .ta-ring path { animation: taDraw 0.42s cubic-bezier(0.3, 0.7, 0.4, 1) both; }
+.tut-arrow.draw .ta-shaft { animation: taDraw 0.28s 0.3s ease-out both; }
+.tut-arrow.draw .ta-head { animation: taDraw 0.16s 0.55s ease-out both; }
+@keyframes taDraw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+/* campo de golf (2026-10-05): cinta de zona pegada en el vidrio del LCD (dash.js): qué hay debajo del plato y qué altura va */
+.zone-tape { position: absolute; top: 0.32em; right: 0.55em; display: none; align-items: baseline; gap: 0.35em; padding: 0.12em 0.5em 0.08em;
+  font: 0.86em/1.15 var(--hand); color: #24325f; transform: rotate(-2.5deg); pointer-events: none; isolation: isolate; }
+.zone-tape::before { content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, rgba(240, 232, 200, 0.95), rgba(226, 214, 174, 0.93));
+  clip-path: polygon(0 10%, 4% 0, 50% 6%, 96% 0, 100% 12%, 99% 55%, 100% 92%, 94% 100%, 50% 95%, 5% 100%, 0 88%, 1% 50%);
+  box-shadow: inset 0 0 0.4em rgba(255, 255, 255, 0.3); }
+.zone-tape.show { display: flex; }
+.zone-tape .zt-z { font-size: 0.86em; letter-spacing: 0.04em; }
+.zone-tape .zt-h { font-weight: 700; font-size: 1.12em; }
+.zone-tape.none { color: rgba(36, 50, 95, 0.62); }
+.zone-tape .zt-c { position: absolute; right: -0.05em; top: -0.18em; width: 2.6em; height: 1.75em; overflow: visible; }
+.zone-tape .zt-c path { fill: none; stroke: #e8492c; stroke-width: 2.6; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0; transition: stroke-dashoffset 0.15s, opacity 0.15s; }
+.zone-tape.bad .zt-c path { stroke-dashoffset: 0; opacity: 0.95; transition: stroke-dashoffset 0.4s cubic-bezier(.3,.7,.4,1), opacity 0.08s; }
+.zone-tape.bad .zt-h { color: #b3261e; }
+
+/* ───────────── Tanda "a pie" (2026-10-01): nafta en el LCD, tablero que se va al caminar, puntito, cartel ───────────── */
+#annFuel svg { width: 1.2em; }
+.fuel-bars { display: inline-flex; align-items: flex-end; gap: 0.12em; height: 0.8em; }
+.fuel-bars i { width: 0.32em; height: 100%; background: var(--lcd-ink); opacity: 0.1; }
+.fuel-bars i.on { opacity: 0.85; }
+#annFuel.blink { animation: lcdblink 0.5s steps(2, jump-none) infinite; }
+.lcd-wrap.dash { transition: opacity 0.35s ease, translate 0.35s ease; }
+.lcd-wrap.away { opacity: 0; translate: 0 1.2em; pointer-events: none; }
+/* RADIO CON JOYSTICK (2026-10-10, dash.js padHelp): lo que hace la cruceta, arriba del LCD, mientras se la usa */
+.dash-padhelp { position: absolute; right: 0.3em; bottom: calc(100% + 0.45em); display: flex; flex-direction: column; align-items: flex-end; gap: 0.25em; padding: 0.35em 0.65em; font: 700 0.7em/1 var(--cond); letter-spacing: 0.08em; text-transform: uppercase; color: var(--cream); background: rgba(16, 14, 11, 0.8); border-radius: 0.35em; box-shadow: 0 0.3em 0.9em rgba(0, 0, 0, 0.35); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); white-space: nowrap; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+.dash-padhelp.show { opacity: 1; transition: opacity 0.12s; }
+.dash-padhelp .ph-r { display: flex; align-items: center; gap: 0.3em; }
+.dash-padhelp b { color: var(--amber); margin-right: 0.25em; }
+.dash-padhelp i { font-style: normal; color: var(--cream-faint); margin: 0 0.15em; }
+.dash-padhelp .g-pad { font-size: 1em; } .dash-padhelp .g-pad.dpad svg { width: 2.1em; height: 2.1em; color: rgba(239, 230, 208, 0.45); }
+.dash-padhelp .g-pad.dpad .hl { fill: #ffb547; }
+.dot { position: absolute; left: 50%; top: 50%; width: 0.32em; height: 0.32em; margin: -0.16em 0 0 -0.16em; border-radius: 50%; background: rgba(239, 230, 208, 0.75); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35); opacity: 0; transition: opacity 0.3s; }
+.dot.on { opacity: 1; }
+.dot { transition: opacity 0.3s, transform 0.12s, background-color 0.12s, box-shadow 0.12s; }
+.dot.hot { transform: scale(1.45); background: #ffc061; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45), 0 0 0.35em rgba(255, 176, 64, 0.55); } /* (2026-10-24, sentado) mirando algo del tractor que se usa: ámbar */
+.iprompt { position: absolute; left: 50%; top: calc(50% + 2.2em); transform: translateX(-50%); display: flex; align-items: center; gap: 0.5em; padding: 0.35em 0.8em; font: 600 0.95em/1 var(--cond); color: var(--cream); background: rgba(16, 14, 11, 0.6); border-radius: 0.3em; opacity: 0; transition: opacity 0.18s; white-space: nowrap; }
+.iprompt.on { opacity: 1; }
+
+/* ───────── Timelapse (2026-10-02): cartelito arriba a la izquierda, sin tapar el patio ───────── */
+.tl-btn { margin-top: -0.4em; }
+.card-btns { flex-wrap: wrap; justify-content: center; }
+#ui[data-screen="timelapse"] .card-wrap, #ui[data-screen="timelapse"] .results { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+.tl-over { position: absolute; left: 2.6em; top: 2.4em; padding: 0.55em 1.1em 0.8em 0.95em; min-width: 13em; border-left: 0.22em solid var(--amber);
+  background: linear-gradient(90deg, rgba(12, 10, 8, 0.66) 0%, rgba(12, 10, 8, 0.4) 70%, rgba(12, 10, 8, 0) 100%);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7); opacity: 0; visibility: hidden; transition: opacity 0.3s; }
+.tl-over.show { opacity: 1; visibility: visible; }
+.tl-tag { font: 700 1.05em var(--cond); font-stretch: condensed; letter-spacing: 0.24em; color: var(--cream-dim); display: flex; align-items: center; gap: 0.5em; }
+.tl-rec { width: 0.55em; height: 0.55em; border-radius: 50%; background: var(--rust); box-shadow: 0 0 0.5em rgba(200, 60, 40, 0.7); animation: tlBlink 1s steps(2, start) infinite; }
+.tl-ff { color: var(--amber); letter-spacing: -0.15em; font-size: 0.8em; }
+.tl-over.done .tl-rec { animation: none; background: var(--amber); box-shadow: none; }
+.tl-clock { font: 700 3.1em var(--cond); font-stretch: condensed; letter-spacing: 0.04em; color: var(--cream); line-height: 1.05; margin-top: 0.1em; font-variant-numeric: tabular-nums; }
+.tl-pct { font: italic 1.05em var(--sans); color: rgba(239, 230, 208, 0.86); }
+.tl-skip { margin-top: 0.7em; display: flex; align-items: center; gap: 0.45em; font: 0.86em var(--sans); color: var(--cream-faint); }
+.tl-skip .g-key { font-size: 0.86em; }
+/* (2026-10-30) EL REPRODUCTOR DEL TIMELAPSE (ui.js tlp*): abajo a la izquierda, un pedacito como el cartel de arriba (la raya ámbar, el
+   negro que se va desvaneciendo): play / pausa, la línea de tiempo (cinta: lo hecho ámbar, el cabezal una rayita) con el reloj de la
+   partida en dígitos condensados. Un solo renglón (las velocidades se sacaron: "dejá solamente la timeline y la pausa/play"). Con el
+   mouse suelto; nada de botones de juguete. */
+.tlp { position: absolute; left: 2.6em; bottom: 2.4em; width: 28em; display: flex; align-items: center; gap: 0.85em; padding: 0.6em 1.4em 0.6em 0.75em;
+  border-left: 0.22em solid var(--amber); background: linear-gradient(90deg, rgba(12, 10, 8, 0.74) 0%, rgba(12, 10, 8, 0.62) 80%, rgba(12, 10, 8, 0.12) 100%);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7); opacity: 0; visibility: hidden; transition: opacity 0.3s; pointer-events: none; }
+.tlp.show { opacity: 1; visibility: visible; pointer-events: auto; }
+.tlp-pp { position: relative; flex: none; width: 2.4em; height: 2.4em; border: 1px solid rgba(239, 230, 208, 0.38); border-radius: 0.16em;
+  background: rgba(239, 230, 208, 0.06); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.15s, border-color 0.15s; }
+.tlp-pp:hover { background: rgba(233, 162, 59, 0.16); border-color: var(--amber); }
+/* el ícono: dos barritas (andando) o el triángulo (en pausa) */
+.tlp-ic { display: block; width: 0.78em; height: 0.92em; border-left: 0.27em solid var(--cream); border-right: 0.27em solid var(--cream); }
+.tlp.paused .tlp-ic { width: 0; height: 0; border-left: 0.82em solid var(--amber); border-right: 0; border-top: 0.5em solid transparent; border-bottom: 0.5em solid transparent; margin-left: 0.18em; }
+.tlp-g { position: absolute; right: -0.55em; bottom: -0.55em; font-size: 0.72em; }
+.tlp-g:empty { display: none; }
+.tlp-row { flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.6em; }
+.tlp-t { flex: none; min-width: 2.9em; font: 700 1.12em var(--cond); font-stretch: condensed; letter-spacing: 0.04em; color: var(--cream); font-variant-numeric: tabular-nums; }
+.tlp-te { color: var(--cream-faint); text-align: right; }
+.tlp-track { position: relative; flex: 1; height: 1.5em; cursor: pointer; touch-action: none; }
+.tlp-rail { position: absolute; left: 0; right: 0; top: 50%; height: 0.26em; margin-top: -0.13em; background: rgba(239, 230, 208, 0.2); overflow: hidden; }
+.tlp-rail i { display: block; height: 100%; background: var(--amber); transform-origin: 0 50%; transform: scaleX(0); }
+.tlp-head { position: absolute; top: 50%; width: 0.3em; height: 1.05em; margin: -0.525em 0 0 -0.15em; background: var(--cream); box-shadow: 0 0 0.3em rgba(0, 0, 0, 0.6); transition: height 0.12s; }
+.tlp-track:hover .tlp-head, .tlp.drag .tlp-head { height: 1.3em; margin-top: -0.65em; background: #fff6e2; }
+.tlp.busy .tlp-rail i { opacity: 0.7; }
+@keyframes tlBlink { to { opacity: 0.15; } }
+
+/* ───────── Pantalla de carga (index.html #boot, 2026-10-02). Clases .ld-*: OJO, .boot ya la usa el LCD al arrancar el motor ───────── */
+.ld { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 45%, #1d1a15 0%, #0b0a08 70%); transition: opacity 0.6s ease; }
+.ld.out { opacity: 0; pointer-events: none; }
+.ld-in { display: flex; flex-direction: column; align-items: center; gap: 0.9rem; font-size: clamp(12px, calc(0.75vh + 0.4vw), 22px); }
+.ld-blade { width: 6.5em; height: 6.5em; animation: ldSpin 0.55s linear infinite; filter: drop-shadow(0 0.15em 0.3em rgba(0, 0, 0, 0.6)); will-change: transform; }
+.ld-blade path { fill: #8d8a82; stroke: #4c4943; stroke-width: 1.2; }
+.ld-hub { fill: #2a2622; stroke: #5a554d; stroke-width: 1; }
+.ld-bolt { fill: #a33d27; }
+.ld-title { margin-top: 0.6em; font: 700 1.5em var(--cond); font-stretch: condensed; letter-spacing: 0.32em; color: var(--cream); padding-left: 0.32em; }
+/* (2026-10-03) el paso actual, a birome en un pedazo de cinta de papel (como la bajada del título) */
+.ld-step {
+  min-height: 1.4em; padding: 0.3em 1.2em 0.24em; font: 1.3em/1.2 var(--hand); color: var(--pen); transform: rotate(-1.5deg);
+  background: var(--tape-bg);
+  clip-path: polygon(0 14%, 2% 0, 30% 5%, 70% 0, 98% 6%, 100% 0, 99.2% 40%, 100% 70%, 98.4% 100%, 66% 95%, 30% 100%, 1.6% 94%, 0 72%, 1% 44%);
+}
+.ld-step:empty { visibility: hidden; }
+.ld-bar { width: 14em; height: 0.18em; background: rgba(239, 230, 208, 0.12); overflow: hidden; }
+.ld-bar i { display: block; width: 35%; height: 100%; background: var(--amber); animation: ldBar 1.3s ease-in-out infinite; will-change: transform; }
+.ld-hint { margin-top: 0.4em; font: 0.86em var(--sans); color: var(--cream-faint); }
+.ld-err { display: none; max-width: 36em; margin-top: 0.6em; padding: 0.6em 0.9em; font: 0.85em var(--mono); color: #f3c7b8; background: rgba(163, 61, 39, 0.25); border-left: 0.2em solid var(--rust); white-space: pre-wrap; }
+.ld-err.show { display: block; }
+@keyframes ldSpin { to { transform: rotate(360deg); } }
+@keyframes ldBar { 0% { transform: translateX(-110%); } 100% { transform: translateX(300%); } }
+
+/* ───────── Tablero compacto (2026-10-02, pedido de Tomás: "demasiado invasivo"). Opción "Tamaño del tablero": #ui.hud-s = chico (0,8em),
+   hud-m = mediano (1em, el de por defecto), hud-l = grande. Desde 2026-10-24 es sólo el LCD. ───────── */
+#ui:not(.hud-l) .lcd-wrap.dash { right: 1.1em; bottom: 1.1em; }
+#ui.hud-s .lcd-wrap.dash { font-size: 0.8em; }
+#ui.hud-m .lcd-wrap.dash { font-size: 1em; }
+#ui:not(.hud-l) .dash .lcd { font-size: 1em; min-width: 12.5em; padding: 0.45em 0.65em 0.4em; }
+#ui:not(.hud-l) .dash .lcd-row { gap: 0.7em; }
+#ui:not(.hud-l) .dash-padhelp { font-size: 0.78em; }
+/* carteles de acción: un renglón por tecla, uno abajo del otro (2026-10-02) */
+.iprompt { flex-direction: column; align-items: flex-start; gap: 0.38em; padding: 0.45em 0.8em; }
+.ip-row { display: flex; align-items: center; gap: 0.5em; }
+.ip-row > .g-key, .ip-row > .g-ms, .ip-row > .g-pad { flex: none; }
+/* carteles de acción sin fondo, sólo el texto (Tomás, 2026-10-02): sombra para que se lean sobre el pasto claro y el cielo */
+.iprompt { background: none; padding: 0.2em 0.4em; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 6px rgba(0, 0, 0, 0.7); }
+.iprompt .g-key, .iprompt .g-ms, .iprompt .g-pad { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8)); }
+/* CONTROLES A LA IZQUIERDA (Tomás, 2026-11-05): manejando el bote, la balsa o el carrito de golf, los controles van en lista contra el
+   borde izquierdo, a media altura (arriba de la cinta de cigarros/latas y el % de abajo a la izquierda), no en el medio. ui.js ctlListHTML.
+   Misma letra y sombra que los carteles del medio, sin fondo; tecla a la izquierda, texto alineado en una columna. */
+.ctl-list { position: absolute; left: 2.6em; top: 50%; transform: translateY(-62%); display: grid; grid-template-columns: auto auto; column-gap: 0.6em; row-gap: 0.42em;
+  align-items: center; max-width: min(24em, 42vw); font: 600 1em/1.1 var(--cond); color: var(--cream); opacity: 0; transition: opacity 0.18s; pointer-events: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 6px rgba(0, 0, 0, 0.7); }
+.ctl-list.on { opacity: 1; }
+.cl-row { display: contents; }
+.cl-k { display: inline-flex; align-items: center; gap: 0.24em; justify-self: start; }
+.cl-k .g-key, .cl-k .g-ms, .cl-k .g-pad { flex: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8)); }
+.cl-info .cl-t { color: var(--amber); font-variant-numeric: tabular-nums; }
+/* (2026-11-07, DJ de la boda) los efectos: prendido = ámbar con un puntito, apagado = más tenue */
+.cl-on .cl-t { color: var(--amber); }
+.cl-on .cl-t::before { content: '\25CF'; margin-right: 0.35em; font-size: 0.8em; }
+.cl-off .cl-t { opacity: 0.6; }
+.cl-off .cl-t::before { content: '\25CB'; margin-right: 0.35em; font-size: 0.8em; }
+@media (max-aspect-ratio: 4/3) { .ctl-list { left: 1.2em; font-size: 0.88em; } }
+
+/* ───────────── PARTIDAS: varias partidas guardadas (2026-10-02) ───────────── */
+/* Título: "Continuar" (la última) + "Partidas guardadas (n)" debajo de los patios */
+.t-cont { display: flex; align-items: center; gap: 0.7em; margin-top: 1.1em; cursor: default; }
+.t-cont:empty { display: none; }
+.tcn-go { flex-direction: column; align-items: flex-start; gap: 0.12em; padding: 0.5em 1.25em 0.55em; }
+.tcn-l { letter-spacing: 0.12em; }
+.tcn-s { font: 1.02em var(--hand); letter-spacing: 0; text-transform: none; color: var(--pen); }
+.tcn-go:hover .tcn-s { color: #182660; }
+.tcn-n { display: inline-block; margin-left: 0.35em; color: var(--amber); }
+.t-cont + .t-start { margin-top: 1.1em; }
+.scr-title.show .t-cont { animation: tIn 0.8s 1.15s ease-out both; }
+.scr-title.quick .t-cont { display: none; }
+/* Panel de partidas (título y pausa) */
+.panel.saves { width: 39em; }
+.sv-acts { display: flex; gap: 0.6em; margin: 0.75em 0 0.1em; }
+.sv-new { display: flex; flex-wrap: wrap; gap: 0.5em; margin-top: 0.4em; }
+.sv-new .btn.locked { opacity: 0.42; }
+.sv-hint { margin-top: 0.45em; font: italic 0.8em var(--sans); color: var(--type-faint); }
+.sv-count { display: inline-block; margin-left: 0.4em; padding: 0 0.45em; border-radius: 0.15em; background: rgba(176, 50, 31, 0.12); letter-spacing: 0.05em; }
+.sv-list { display: flex; flex-direction: column; gap: 0.2em; margin-top: 0.45em; }
+/* cada partida: una foto Polaroid de la miniatura con el número a birome, y los datos a máquina */
+.sv-row {
+  display: grid; grid-template-columns: 8.4em 1fr auto; gap: 0.95em; align-items: center; padding: 0.55em 0.4em 0.6em 0.3em;
+  border-bottom: 1px dotted rgba(36, 31, 25, 0.3); transition: background 0.15s, opacity 0.25s;
+}
+.sv-row:hover, .sv-row:focus-within { background: rgba(255, 255, 255, 0.22); }
+.sv-row.cur { background: linear-gradient(90deg, rgba(247, 204, 66, 0.28), rgba(247, 204, 66, 0.06)); }
+.sv-row.gone { opacity: 0.25; pointer-events: none; }
+.sv-thumb {
+  position: relative; width: 8.4em; padding: 0.32em 0.32em 1.25em; overflow: visible; border-radius: 0.06em; background: linear-gradient(170deg, #fbf9f2, #ece8dc);
+  box-shadow: 0 0.18em 0.35em rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.06); transform: rotate(-2.2deg); transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+.sv-row:nth-child(2n) .sv-thumb { transform: rotate(1.8deg); }
+.sv-row:hover .sv-thumb, .sv-row:focus-within .sv-thumb { transform: rotate(0deg) scale(1.04); }
+.sv-thumb img, .sv-nothumb { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; filter: saturate(0.85) sepia(0.12); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25); }
+.sv-nothumb { background: repeating-linear-gradient(90deg, #2c3a21 0 0.85em, #37472a 0.85em 1.7em); }
+.sv-n { position: absolute; left: 0.5em; bottom: 0.08em; font: 0.98em/1.2 var(--hand); color: var(--pen); transform: rotate(-2deg); }
+.sv-info { min-width: 0; }
+.sv-name { display: flex; align-items: center; gap: 0.55em; font: 700 1.1em/1.15 var(--cond); font-stretch: condensed; letter-spacing: 0.04em; text-transform: uppercase; }
+.sv-name > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sv-tag { flex: none; padding: 0.1em 0.4em 0.04em; border: 0.14em solid var(--stamp); border-radius: 0.12em; font: 700 0.62em var(--cond); letter-spacing: 0.14em; color: var(--stamp); transform: rotate(-4deg); mix-blend-mode: multiply; mask-image: var(--grunge); mask-size: 5em; -webkit-mask-image: var(--grunge); -webkit-mask-size: 5em; }
+.sv-tag.on { border-color: var(--pen); color: var(--pen); }
+.sv-stats { display: flex; flex-wrap: wrap; gap: 0 0.85em; margin-top: 0.22em; font: 400 0.82em var(--sans); color: var(--type-dim); }
+.sv-stats b { font: 700 1.1em var(--cond); color: var(--type); }
+.sv-date { margin-top: 0.15em; font: italic 0.74em var(--sans); color: var(--type-faint); }
+.sv-btns { display: flex; flex-direction: column; align-items: stretch; gap: 0.4em; }
+.sv-btns .btn { justify-content: center; }
+.paper .sv-del.armed { color: #fff; animation: armedWob 0.35s ease-out; background: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(0, 0, 0, 0) 52%), linear-gradient(180deg, #d0402a, #a12a18); }
+.sv-empty { padding: 0.8em 0 0.3em; font: 1.05em var(--hand); color: var(--pen); }
+/* Pausa: "Guardar partida" confirma en el mismo renglón */
+.mitem.ok { color: #2f6e27; }
+.ip-info { opacity: 0.72; font-style: italic; font-weight: 500; }
+.ip-song { font: 400 1.05em/1.1 var(--hand); font-style: normal; opacity: 0.85; max-width: 22em; overflow: hidden; text-overflow: ellipsis; } /* (2026-10-24) mirando la radio: el tema */
+/* título: el logo de verdad (ONE MORE LAWN, siempre en inglés; Tomás 2026-10-02) en vez del texto CORTA PASTO */
+/* MENÚS 2026-10-03: el logo tal cual se diseñó (sin la inclinación ni el desgaste de la vieja calcomanía de texto) */
+.decal-title.decal-logo { margin: 0.35em 0 0 -0.4em; line-height: 0; transform: none; mask-image: none; -webkit-mask-image: none; text-shadow: none; filter: none; }
+.decal-logo img { display: block; width: min(21em, 42vw, 58vh); /* 58vh: en pantallas bajas deja lugar a las órdenes de trabajo y a "Continuar" */ height: auto; filter: drop-shadow(0 0.35em 0.8em rgba(0, 0, 0, 0.55)); user-select: none; -webkit-user-drag: none; }
+
+/* ───────────── MINIJUEGOS (2026-10-03): récords (src/minigames/records.js mgHTML) en la pausa y en la orden de trabajo ───────────── */
+.mg-rec { display: block; margin-top: 0.9em; padding-top: 0.55em; border-top: 1px dashed rgba(36, 31, 25, 0.35); color: var(--type); }
+.mg-rec .mg-h { display: block; margin-bottom: 0.25em; font: 700 0.82em/1 var(--cond); letter-spacing: 0.22em; text-transform: uppercase; color: var(--type-dim); }
+.mg-rec .mg-r { display: block; font: 0.86em/1.45 var(--mono); }
+.mg-rec .mg-r b { font: 700 1.05em var(--cond); letter-spacing: 0.04em; }
+.mg-rec .mg-top { display: block; margin: 0.1em 0 0.35em 0.8em; }
+.mg-rec .mg-t { display: block; font: 1.05em/1.3 var(--hand); color: var(--pen); }
+.lvl-rec:has(.lvl-mg) { flex-wrap: wrap; row-gap: 0.1em; }
+.lvl-mg { display: block; flex-basis: 100%; margin-top: 0.15em; }
+.lvl-mg .mg-h { display: none; }
+.lvl-mg .mg-r { display: block; font: 0.95em/1.25 var(--hand); color: var(--pen); }
+.lvl-mg .mg-r b { font-weight: 400; }
+
+/* ───────────── DEMO (2026-10-09, src/ui/demo.js; sólo con DEMO de src/build.js) ───────────── */
+/* Botón "Agrégalo a tu lista de deseos": la cinta de papel de siempre (.btn) con el ícono de Steam dibujado por código */
+.steam-ico { flex: none; display: block; width: 1.45em; height: 1.45em; color: #1d2a3d; }
+.btn.wish { gap: 0.55em; white-space: nowrap; }
+/* Logo de Steam (2026-10-22, la variante A que eligió Tomás): colores de Steam, un poco más grande que la letra, con sombrita
+   como si estuviera pegado sobre la cinta */
+.steam-ico { width: 1.7em; height: 1.7em; margin: -0.2em 0 -0.2em -0.15em; filter: drop-shadow(0 0.06em 0.05em rgba(20, 14, 6, 0.45)); }
+.mitem.wish .steam-ico { width: 1.25em; height: 1.25em; margin: -0.1em 0.05em -0.1em 0; }
+.btn.wish.big { font-size: 1.12em; padding: 0.72em 1.5em 0.68em 1.2em; }
+.t-wish { margin: 1.6em 0 0 2.4em; vertical-align: bottom; }
+.scr-title.show .t-wish { animation: tIn 0.8s 1.3s ease-out both; }
+.mitem.wish { display: flex; align-items: center; gap: 0.38em; margin-top: 0.3em; font-size: 1.12em; color: var(--pen); white-space: nowrap; }
+.mitem.wish .steam-ico { width: 1.05em; height: 1.05em; color: var(--pen); }
+.res-wish { margin-top: -0.4em; }
+.results.show .res-wish { animation: tIn 0.5s 1.75s ease-out both; }
+
+/* Papelito al tocar una orden de trabajo del juego completo en la demo (2026-10-14, ui.js openFullPop): "… está en el juego completo
+   (12 de noviembre)." a birome + el botón de wishlist; pegado con cinta arriba de la carta, apenas torcido */
+.lvl-pop {
+  position: absolute; z-index: 5; width: 22em; padding: 1.15em 1.2em 1.05em 1.25em; cursor: default; pointer-events: auto;
+  font-size: max(11px, min(1em, 0.9375vw, 1.6667vh)); color: var(--type); border-radius: 0.08em; transform: rotate(-1.4deg);
+  background: var(--paper) 0 0 / 20em, linear-gradient(174deg, #f4ecd8 0%, #e8ddc2 100%);
+  box-shadow: inset 0 0 1.8em rgba(122, 88, 38, 0.2), 0 0.7em 1.5em rgba(0, 0, 0, 0.5), 0 0.1em 0.25em rgba(0, 0, 0, 0.4);
+  animation: lpIn 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.lvl-pop .lp-tape {
+  position: absolute; top: -0.65em; left: 50%; width: 5.4em; height: 1.35em; margin-left: -2.7em; transform: rotate(3deg);
+  background: linear-gradient(180deg, rgba(240, 231, 196, 0.85), rgba(222, 210, 168, 0.8));
+  clip-path: polygon(0 8%, 4% 0, 9% 10%, 14% 0, 86% 0, 91% 9%, 96% 0, 100% 10%, 100% 92%, 95% 100%, 90% 90%, 85% 100%, 15% 100%, 10% 91%, 5% 100%, 0 90%);
+}
+.lvl-pop .x { position: absolute; top: 0.35em; right: 0.4em; background: none; border: none; color: var(--type-faint); font: 700 1.05em var(--cond); cursor: pointer; padding: 0.2em 0.35em; transition: color 0.15s, transform 0.15s; }
+.lvl-pop .x:hover { color: var(--red-ink); transform: rotate(90deg); }
+.lvl-pop .lp-txt { margin: 0 1.3em 0.85em 0; font: 1.32em/1.25 var(--hand); color: var(--pen); }
+.lvl-pop .lp-wish { font-size: 0.92em; }
+@keyframes lpIn { from { opacity: 0; translate: 0 0.6em; scale: 0.96; } to { opacity: 1; translate: 0 0; scale: 1; } }
+/* 5ª carta de la DEMO (2026-10-23): TUS MAPAS (editor + Workshop), trabada como el golf y la isla */
+.lvl + .lvl + .lvl + .lvl + .lvl { --r: -0.8deg; }
+.lvl + .lvl + .lvl + .lvl + .lvl .lvl-tape { transform: rotate(-2deg); left: 52%; }
+.scr-title.show .lvl + .lvl + .lvl + .lvl + .lvl { animation-delay: 1.48s; }
+/* con cinco la de TUS MAPAS va angosta (el croquis arriba, el nombre abajo: no es un patio) y las otras ceden un poco de aire, así en
+   1280×720 / 1280×800 (Steam Deck) los nombres no se parten en tres renglones */
+.t-levels.n5 { gap: 1.2em; }
+.t-levels.n5 .lvl { padding-left: 0.75em; padding-right: 0.85em; column-gap: 0.8em; }
+.t-levels.n5 .lvl[data-level="mapas"] { width: 10.2em; flex: none; grid-template-columns: 1fr; row-gap: 0.35em; }
+.t-levels.n5 .lvl[data-level="mapas"] .lvl-sk { grid-row: auto; width: 8.4em; height: 5.9em; }
+.t-levels.n5 .lvl[data-level="mapas"] .lvl-stamp { left: 1.1em; bottom: auto; top: 3.9em; font-size: 0.98em; transform: rotate(-7deg); } /* (sobre el croquis) */
+
+/* AVANCE AL PASAR EL MOUSE por una carta trabada de la demo (2026-10-23, ui.js showTease, demo.js TEASE): la carta se agranda hacia arriba
+   (crece desde la carta: --tzo = centro de abajo de la carta, --tzs = ancho de la carta / ancho del avance, --tzk = achique si no entra) y
+   el croquis pasa a ser el video en loop sin sonido; abajo, la lista a birome y el sello de la fecha. No toma el mouse. Letra: la de las cartas. */
+.lvl-tease {
+  position: absolute; z-index: 6; width: 30em; padding: 0.95em 1.05em 1.1em; pointer-events: none; color: var(--type); border-radius: 0.08em;
+  font-size: max(10px, calc(min(13.3333px, 1.0417vw, 1.8519vh) * var(--tfit, 1)));
+  background: var(--paper) 0 0 / 20em, linear-gradient(174deg, #f4ecd8 0%, #e8ddc2 100%);
+  box-shadow: inset 0 0 1.8em rgba(122, 88, 38, 0.2), 0 0.9em 2em rgba(0, 0, 0, 0.55), 0 0.12em 0.3em rgba(0, 0, 0, 0.4);
+  transform-origin: var(--tzo, 50%) 100%; transform: scale(calc(var(--tzk, 1) * var(--tzs, 0.8)));
+  opacity: 0; visibility: hidden; transition: opacity 0.14s, visibility 0s 0.16s, transform 0.16s ease-in;
+}
+.lvl-tease.on { opacity: 1; visibility: visible; transform: scale(var(--tzk, 1)); transition: opacity 0.16s, visibility 0s, transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.12); }
+.lvl-tease .tz-tape {
+  position: absolute; z-index: 2; top: -0.65em; left: 50%; width: 5.6em; height: 1.35em; margin-left: -2.8em; transform: rotate(-3deg);
+  background: linear-gradient(180deg, rgba(240, 231, 196, 0.85), rgba(222, 210, 168, 0.8));
+  clip-path: polygon(0 8%, 4% 0, 9% 10%, 14% 0, 86% 0, 91% 9%, 96% 0, 100% 10%, 100% 92%, 95% 100%, 90% 90%, 85% 100%, 15% 100%, 10% 91%, 5% 100%, 0 90%);
+}
+.lvl-tease .tz-head { display: flex; flex-direction: column; margin-bottom: 0.55em; }
+.lvl-tease .tz-title { margin-top: 0.15em; font: 700 1.62em/1.02 var(--cond); font-stretch: condensed; letter-spacing: 0.03em; text-transform: uppercase; color: var(--type); }
+.lvl-tease .tz-frame { position: relative; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; background: #1b1a16; box-shadow: 0 0 0 1px rgba(36, 31, 25, 0.25), 0 0.3em 0.6em rgba(0, 0, 0, 0.25); }
+.lvl-tease .tz-video { display: block; width: 100%; height: 100%; object-fit: cover; filter: saturate(0.94) sepia(0.05); }
+.lvl-tease .tz-stamp { left: 0.6em; bottom: 0.7em; z-index: 1; mix-blend-mode: normal; background: rgba(240, 232, 212, 0.86); }
+.scr-title.show .lvl-tease .tz-stamp { animation: none; }
+.lvl-tease .tz-list { margin: 0.6em 0 0; padding: 0; list-style: none; }
+.lvl-tease .tz-list li { position: relative; margin-top: 0.32em; padding-left: 1.15em; font: 1.12em/1.18 var(--hand); color: var(--pen); }
+.lvl-tease .tz-list li::before { content: ''; position: absolute; left: 0.05em; top: 0.62em; width: 0.62em; height: 0.15em; border-radius: 0.1em; background: var(--pen); transform: rotate(-8deg); }
+.lvl-tease .tz-when {
+  display: inline-block; margin-top: 0.7em; padding: 0.08em 0.32em 0; font: 700 0.98em/1.05 var(--cond); letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--stamp); border: 0.12em solid var(--stamp); border-radius: 0.1em; transform: rotate(-3deg); opacity: 0.86; mix-blend-mode: multiply; white-space: nowrap;
+  mask-image: var(--grunge); mask-size: 5em; -webkit-mask-image: var(--grunge); -webkit-mask-size: 5em;
+}
+/* FIJO CON EL CLIC (2026-10-23, ui.js pinTease): lo mismo + el botón de wishlist al lado de la fecha y una ✕; ahí sí toma el mouse */
+.lvl-tease .tz-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6em 1em; margin-top: 0.7em; } /* (si el botón no entra al lado, baja) */
+.lvl-tease .tz-foot .tz-when { margin-top: 0; }
+/* (2026-11-12) EL COMPLETO: en la carta trabada, en vez de la fecha y el botón, lo que hay que hacer para destrabarla (a birome, en rojo) */
+.lvl-tease .tz-lock { flex: 1 1 100%; font: 1.12em/1.2 var(--hand); color: var(--red-ink); }
+.lvl-tease .tz-wish, .lvl-tease .tz-x { display: none; }
+.lvl-tease.pinned { pointer-events: auto; cursor: pointer; }
+.lvl-tease.pinned .tz-head { padding-right: 1.8em; }
+.lvl-tease.pinned .tz-wish { display: inline-flex; font-size: 0.92em; margin-left: auto; max-width: 100%; }
+.lvl-tease.pinned .tz-x { display: block; position: absolute; top: 0.3em; right: 0.35em; z-index: 3; background: none; border: none; color: var(--type-faint); font: 700 1.3em var(--cond); cursor: pointer; padding: 0.2em 0.35em; transition: color 0.15s, transform 0.15s; }
+.lvl-tease.pinned .tz-x:hover { color: var(--red-ink); transform: rotate(90deg); }
+/* Sello "DEMO" del título. a = sello rojo de goma sobre LAWN · b = pedazo de cinta de papel pegado en la esquina con el sello */
+.decal { --lw: min(184.8em, 42vw, 58vh); --lt: 3.08em; } /* = el ancho del logo (.decal-logo img: 21em del h1, que es 8,8em) y su margen de arriba */
+.demo-stamp { position: absolute; z-index: 1; pointer-events: none; }
+.demo-stamp b { display: block; font: 700 1em/1 var(--cond); font-stretch: condensed; letter-spacing: 0.08em; }
+.demo-stamp.v-a { left: calc(var(--lw) * 0.74); top: calc(var(--lt) + var(--lw) * 0.27); }
+.demo-stamp.v-a b {
+  font-size: 4.1em; padding: 0.08em 0.24em 0.02em 0.3em; color: #c8402c; border: 0.085em solid #c8402c; border-radius: 0.07em;
+  transform: rotate(-11deg); opacity: 0.95; background: rgba(20, 15, 9, 0.38); filter: drop-shadow(0 0.04em 0.06em rgba(0, 0, 0, 0.55));
+  mask-image: var(--grunge); mask-size: 7em; -webkit-mask-image: var(--grunge); -webkit-mask-size: 7em;
+}
+.demo-stamp.v-b { left: calc(var(--lw) * 0.8); top: calc(var(--lt) - 0.6em); padding: 0.5em 0.9em 0.42em; transform: rotate(7deg);
+  background: var(--paper) 0 0 / 18em, var(--tape-bg); filter: drop-shadow(0 0.2em 0.3em rgba(0, 0, 0, 0.5));
+  clip-path: polygon(0 12%, 3% 0, 35% 6%, 68% 0, 97% 5%, 100% 0, 99% 42%, 100% 74%, 97.6% 100%, 64% 94%, 32% 100%, 2% 95%, 0 70%, 1.2% 40%); }
+.demo-stamp.v-b b {
+  font-size: 2.1em; padding: 0.06em 0.22em 0; color: #b4382a; border: 0.1em solid #b4382a; border-radius: 0.08em; transform: rotate(-4deg);
+  opacity: 0.88; mix-blend-mode: multiply; mask-image: var(--grunge); mask-size: 5em; -webkit-mask-image: var(--grunge); -webkit-mask-size: 5em;
+}
+.scr-title.show .demo-stamp b { animation: stampHit 0.4s 1.15s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+.scr-title.quick .demo-stamp { display: none; }
+
+/* ───────────── "¿Encontraste un error?" + DEMO EN DESARROLLO (2026-10-13, src/ui/report.js; PLAN_DEMO §3.3b) ───────────── */
+/* Cinta Dymo chica debajo del sello DEMO (sólo la demo): negra, letras blancas en relieve, apenas torcida */
+.demo-wip { position: absolute; z-index: 1; pointer-events: none; left: calc(var(--lw) * 0.86); top: calc(var(--lt) + var(--lw) * 0.27 + 6.7em); rotate: -3deg; }
+.demo-stamp.v-b ~ .demo-wip { left: calc(var(--lw) * 0.8); top: calc(var(--lt) + 3.6em); rotate: 2deg; }
+.demo-wip > span {
+  display: block; padding: 0.42em 0.85em 0.38em; white-space: nowrap; border-radius: 0.12em;
+  font: 700 0.84em/1 var(--cond); letter-spacing: 0.17em; text-transform: uppercase; color: #f1eee6;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.95), 0 1px 0 rgba(255, 255, 255, 0.22);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 38%, rgba(0, 0, 0, 0) 52%), linear-gradient(180deg, #262625, #111 70%, #0b0b0b);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.7), 0 0.12em 0.3em rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(239, 230, 208, 0.13);
+}
+.scr-title.show .demo-wip { animation: tIn 0.6s 1.45s ease-out both; }
+.scr-title.quick .demo-wip { display: none; }
+/* (2026-11-08) la misma cinta en el juego completo con PLAYTEST (build.js): sin sello arriba, apenas más abajo para no pisar la N */
+.pt-wip { top: calc(var(--lt) + var(--lw) * 0.27 + 7.5em); }
+.pt-wip > span { font-size: 0.95em; } /* (apenas más grande que la de la demo: que la versión se lea bien) */
+
+/* Título: tirita de papel abajo a la derecha (encima de la frase del enano), discreta; al pasar se endereza y se subraya el mail */
+.bug-note { display: inline-flex; align-items: center; gap: 0.45em; border: none; cursor: pointer; background: none; text-align: left; white-space: nowrap; }
+.bug-note { flex-wrap: wrap; row-gap: 0.1em; }
+.bn-form { flex-basis: 100%; padding-left: 1.7em; font: 0.85em var(--hand); opacity: 0.75; text-decoration: underline; text-underline-offset: 0.16em; }
+.bn-ico { flex: none; width: 1.25em; height: 0.95em; }
+.bn-q { font: 1em var(--hand); }
+.bn-mail { font: 700 0.92em var(--cond); letter-spacing: 0.04em; text-decoration: underline transparent; text-underline-offset: 0.16em; transition: text-decoration-color 0.15s; }
+.bug-note:hover .bn-mail, #ui.padnav .bug-note:focus .bn-mail { text-decoration-color: currentColor; }
+.t-bug {
+  position: absolute; right: 2.4em; bottom: 5.1em; isolation: isolate; padding: 0.42em 0.95em 0.38em 0.8em; font-size: 0.95em; color: var(--pen);
+  rotate: -1deg; opacity: 0.82; filter: drop-shadow(0 0.15em 0.25em rgba(0, 0, 0, 0.5)); transition: opacity 0.15s, rotate 0.15s, translate 0.15s;
+}
+.t-bug::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--paper) 0 0 / 18em, var(--tape-bg);
+  clip-path: polygon(0 14%, 2% 0, 38% 5%, 71% 0, 98.5% 4%, 100% 30%, 99.2% 70%, 100% 100%, 62% 95%, 30% 100%, 1.5% 96%, 0.6% 55%); }
+.t-bug .bn-mail { color: var(--type); }
+.t-bug:hover, #ui.padnav .t-bug:focus { opacity: 1; rotate: 0deg; translate: 0 -0.08em; }
+.scr-title.show .t-bug { animation: fadeIn 1.2s 1.6s ease both; }
+/* Pausa: a birome sobre el anotador, debajo de lo anotado (la línea de la demo, en rojo) */
+.p-foot { margin-top: 1.05em; padding-top: 0.6em; border-top: 1px dashed rgba(35, 54, 140, 0.28); }
+.p-wip { margin: 0 0 0.35em; font: 1em/1.2 var(--hand); color: var(--red-ink); }
+.p-bug { flex-wrap: wrap; column-gap: 0.35em; row-gap: 0; padding: 0; font-size: 0.98em; color: var(--pen); white-space: normal; }
+.p-bug .bn-mail { color: var(--type); }
+.p-bug:hover { translate: 0.12em 0; }
+.scr-pause.show .p-foot { animation: fadeIn 0.6s 0.3s both; }
+
+/* DISCORD OFICIAL (2026-10-30, src/ui/discord.js): "Únete al Discord" con el logo a mano en violeta Discord apagado.
+   Tirita de papel encima de la del error, abajo a la derecha (Tomás eligió esta, 2026-10-30).
+   Pausa: a birome debajo de "¿Encontraste un error?". */
+.dc-note { display: inline-flex; align-items: center; gap: 0.45em; border: none; cursor: pointer; background: none; text-align: left; white-space: nowrap; }
+.dc-ico { flex: none; width: 1.3em; height: 0.98em; color: #5865f2; }
+.dc-note .dc-t { font: 1em var(--hand); text-decoration: underline transparent; text-underline-offset: 0.16em; transition: text-decoration-color 0.15s; }
+.dc-note:hover .dc-t, #ui.padnav .dc-note:focus .dc-t { text-decoration-color: currentColor; }
+.t-dc {
+  position: absolute; right: 2.9em; bottom: 8.7em; isolation: isolate; padding: 0.4em 1em 0.36em 0.8em; font-size: 0.95em; color: var(--pen);
+  rotate: 1.2deg; opacity: 0.82; filter: drop-shadow(0 0.15em 0.25em rgba(0, 0, 0, 0.5)); transition: opacity 0.15s, rotate 0.15s, translate 0.15s;
+}
+.t-dc::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--paper) 0 0 / 18em, var(--tape-bg);
+  clip-path: polygon(0 10%, 3% 0, 41% 6%, 76% 0, 99% 5%, 100% 38%, 98.8% 72%, 100% 100%, 58% 94%, 26% 100%, 1.2% 95%, 0.4% 50%); }
+.t-dc .dc-t { font-size: 1.08em; }
+.t-dc:hover, #ui.padnav .t-dc:focus { opacity: 1; rotate: 0deg; translate: 0 -0.08em; }
+.scr-title.show .t-dc { animation: fadeIn 1.2s 1.6s ease both; }
+.p-dc { margin-top: 0.4em; padding: 0; font-size: 0.98em; color: var(--pen); }
+.p-dc:hover { translate: 0.12em 0; }
+
+/* Cartas trabadas para siempre (2026-10-09, Tomás: "súper simples"): sin texto, sólo el sello. Golf en la demo: "BLOQUEADO EN LA
+   DEMO" (rojo); nivel 4: "PRÓXIMAMENTE" (azul) y, en la demo, el rótulo chico "BLOQUEADO EN LA DEMO" (.demo2) */
+.lvl-stamp.full { max-width: 7.2em; }
+.lvl-stamp.demo2 { left: auto; right: 0.9em; bottom: 0.85em; padding: 0.1em 0.32em 0; font-size: 0.74em; letter-spacing: 0.08em; transform: rotate(3deg); white-space: nowrap; }
+
+/* PANTALLA DE CIERRE (al cerrar el recibo del encargo). a = carta de papel + Polaroid con el loop del golf · b = afiche sobre el patio */
+.demo-end { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; pointer-events: none; }
+.demo-end.show { opacity: 1; visibility: visible; pointer-events: auto; animation: fadeIn 0.45s ease both; }
+#ui.de-open .scr-pause, #ui.de-open .results { opacity: 0 !important; visibility: hidden !important; }
+#ui.de-open .catcher { display: none; }
+.de-shade { position: absolute; inset: 0; background: radial-gradient(ellipse 75% 85% at 50% 50%, rgba(10, 9, 7, 0.62), rgba(10, 9, 7, 0.93)); }
+.de-inner { position: relative; display: flex; align-items: center; gap: 3.8em; max-width: 94vw; }
+.de-sheet { position: relative; width: 33em; }
+.de-kick { font: 600 0.72em var(--mono); letter-spacing: 0.08em; color: var(--type-faint); }
+.de-title { margin: 0.25em 0 0; font: 700 2.55em/0.98 var(--cond); font-stretch: condensed; letter-spacing: 0.02em; text-transform: uppercase; }
+.de-full { margin: 0.75em 0 0; font: 1.4em/1.22 var(--hand); color: var(--pen); }
+.de-save { display: inline-block; margin: 0.8em 0 0; padding: 0 0.2em; font: 600 1.02em var(--sans); color: var(--type);
+  background: linear-gradient(transparent 50%, rgba(247, 204, 66, 0.62) 50% 92%, transparent 92%); }
+.de-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9em 1.1em; margin-top: 1.5em; }
+/* (2026-10-15) lo que trae el juego completo, con nombre: el golf de Rubén y la isla de Marcela; la fecha como sello; el online, como en la demo */
+.de-list { margin: 0.3em 0 0; padding: 0; list-style: none; }
+.de-list li { position: relative; margin-top: 0.55em; padding-left: 1.15em; font: 1em/1.28 var(--sans); color: var(--type-dim); }
+.de-list li::before { content: ''; position: absolute; left: 0.05em; top: 0.75em; width: 0.62em; height: 0.15em; border-radius: 0.1em; background: var(--pen); transform: rotate(-8deg); }
+.de-list b { display: block; font: 700 1.32em/1.02 var(--cond); font-stretch: condensed; letter-spacing: 0.02em; text-transform: uppercase; color: var(--type); }
+.de-list .de-more { padding-left: 1.15em; }
+.de-list .de-more span { font: 1.3em/1 var(--hand); color: var(--pen); }
+.de-when { display: inline-block; margin: 0.75em 0 0 0.1em; padding: 0.1em 0.35em 0; font: 700 1.65em/1.05 var(--cond); font-stretch: condensed; letter-spacing: 0.05em;
+  text-transform: uppercase; color: var(--stamp); border: 0.12em solid var(--stamp); border-radius: 0.1em; transform: rotate(-2deg); opacity: 0.9; mix-blend-mode: multiply;
+  mask-image: var(--grunge); mask-size: 6em; -webkit-mask-image: var(--grunge); -webkit-mask-size: 6em; }
+.de-online { margin: 0.6em 0 0; font: 1.22em/1.18 var(--hand); color: var(--pen); }
+.de-a .de-full { font-size: 1.3em; }
+.de-pend .de-back-g { display: none; } /* abierta porque se iba: Esc sigue saliendo (#deGo); "Volver al patio" se queda */
+#deGo[hidden] { display: none; }
+.de-leaving .de-btns { opacity: 0.55; pointer-events: none; }
+.de-stamp {
+  position: absolute; top: 0.55em; right: 1em; padding: 0.08em 0.3em 0; font: 700 1.3em/1.05 var(--cond); font-stretch: condensed; letter-spacing: 0.06em;
+  color: var(--stamp); border: 0.12em solid var(--stamp); border-radius: 0.1em; transform: rotate(9deg); opacity: 0.86; mix-blend-mode: multiply; white-space: nowrap;
+  mask-image: var(--grunge); mask-size: 6em; -webkit-mask-image: var(--grunge); -webkit-mask-size: 6em;
+}
+/* la Polaroid con el loop (assets/demo/cierre.mp4, 4:5, sin sonido) */
+.de-photo { position: relative; flex: none; margin: 0; padding: 0.8em 0.8em 3.3em; background: linear-gradient(170deg, #fbf9f2, #ece8dc);
+  box-shadow: 0 0.9em 1.8em rgba(0, 0, 0, 0.55), 0 0.1em 0.2em rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(0, 0, 0, 0.06); transform: rotate(2.4deg); }
+.de-frame { width: 20em; aspect-ratio: 4 / 5; overflow: hidden; background: #1b1a16; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.3); }
+.de-video { display: block; width: 100%; height: 100%; object-fit: cover; filter: saturate(0.92) sepia(0.06); }
+.de-photo figcaption { position: absolute; left: 0.9em; right: 4.6em; bottom: 0.75em; font: 1.32em/1.05 var(--hand); color: var(--pen); transform: rotate(-1.5deg); }
+.de-date { position: absolute; right: 0.8em; bottom: 0.9em; padding: 0.06em 0.28em 0; font: 700 1.05em/1.05 var(--cond); letter-spacing: 0.06em; color: var(--stamp);
+  border: 0.12em solid var(--stamp); border-radius: 0.1em; transform: rotate(-8deg); opacity: 0.86; mix-blend-mode: multiply; white-space: nowrap;
+  mask-image: var(--grunge); mask-size: 5em; -webkit-mask-image: var(--grunge); -webkit-mask-size: 5em; }
+.de-tape { position: absolute; z-index: 1; top: -0.9em; left: 50%; width: 7em; height: 1.75em; margin-left: -3.5em; transform: rotate(-4deg);
+  background: linear-gradient(180deg, rgba(240, 231, 196, 0.86), rgba(222, 210, 168, 0.8));
+  clip-path: polygon(0 8%, 4% 0, 9% 10%, 14% 0, 86% 0, 91% 9%, 96% 0, 100% 10%, 100% 92%, 95% 100%, 90% 90%, 85% 100%, 15% 100%, 10% 91%, 5% 100%, 0 90%); }
+/* (2026-10-15) dos Polaroids encimadas: el golf de Rubén y la isla de Marcela (la de la isla un poco más abajo, por delante) */
+.de-photos { position: relative; display: flex; align-items: flex-start; flex: none; }
+.de-photos .de-frame { width: 17.5em; }
+.de-photos figcaption { right: 0.9em; }
+.de-p1 { margin-top: -1.4em; }
+.de-p2 { z-index: 1; margin: 3.4em 0 0 -2em; transform: rotate(-3.4deg); }
+.de-p2 .de-tape { left: 42%; transform: rotate(5deg); }
+
+.demo-end.show .de-sheet { animation: padIn 0.5s 0.1s cubic-bezier(0.2, 0.9, 0.3, 1.1) both; }
+.demo-end.show .de-photo { animation: dropIn 0.6s 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.15) both; }
+.demo-end.show .de-p2 { animation-delay: 0.6s; }
+.demo-end.show .de-stamp, .demo-end.show .de-date, .demo-end.show .de-when { animation: stampHit 0.38s 0.95s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+.demo-end.show .de-btns { animation: tIn 0.5s 0.7s ease-out both; }
+/* a: la carta (hoja del anotador del viejo, con aro de mate) */
+.de-a .de-title { margin-top: 0.5em; }
+.de-a .de-sheet { padding: 2.3em 2.5em 2.4em; color: var(--type); transform: rotate(-1.2deg);
+  background: var(--stain) no-repeat right -2.6em bottom -2.2em / 9.5em 9.5em, var(--smudge) no-repeat 8% 92% / 4em 4em, var(--paper) 0 0 / 22em, var(--paper-bg);
+  box-shadow: inset 0 0 2.4em rgba(122, 88, 38, 0.2), 0 0.9em 1.8em rgba(0, 0, 0, 0.5), 0 0.1em 0.2em rgba(0, 0, 0, 0.4); }
+/* b: afiche: las letras sobre el patio (como el logo), lo del juego completo en una cinta de papel, la Polaroid más grande */
+.de-b .de-shade { background: linear-gradient(90deg, rgba(10, 9, 7, 0.9) 0%, rgba(10, 9, 7, 0.7) 55%, rgba(10, 9, 7, 0.55) 100%); }
+.de-b .de-sheet { display: flex; flex-direction: column; align-items: flex-start; width: 34em; color: var(--cream); }
+.de-b .de-kick { display: none; }
+.de-b .de-title { margin-top: 0.35em; font-size: 3.5em; line-height: 0.92; color: var(--cream); transform: skewX(-7deg); transform-origin: 0 100%;
+  text-shadow: 0.05em 0.045em 0 rgba(150, 52, 32, 0.92); filter: drop-shadow(0 0.03em 0.08em rgba(0, 0, 0, 0.45)); }
+.de-b .de-full { margin-top: 1em; padding: 0.35em 1.2em 0.3em 1em; background: var(--paper) 0 0 / 18em, var(--tape-bg); transform: rotate(-1.3deg);
+  clip-path: polygon(0 10%, 2% 0, 30% 4%, 70% 0, 98% 5%, 100% 0, 99.2% 40%, 100% 70%, 98.4% 100%, 66% 96%, 30% 100%, 1.6% 95%, 0 72%, 1% 44%); }
+.de-b .de-save { color: var(--cream); background: none; padding: 0; font-weight: 500; font-style: italic; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7); }
+.de-b .de-stamp { order: -1; position: static; padding: 0.42em 0.9em 0.38em; font: 700 0.86em var(--cond); letter-spacing: 0.2em; color: #f1eee6; border: none; border-radius: 0.12em;
+  transform: rotate(-2deg); opacity: 1; mix-blend-mode: normal; mask-image: none; -webkit-mask-image: none; text-shadow: 0 -1px 0 #000, 0 1px 0 rgba(255, 255, 255, 0.2);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 38%, rgba(0, 0, 0, 0) 52%), linear-gradient(180deg, #2a2a29, #121212 70%, #0b0b0b);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0.12em 0.25em rgba(0, 0, 0, 0.5); }
+.de-b .de-photo { transform: rotate(-2.2deg); }
+.de-b .de-p2 { transform: rotate(2.6deg); }
+.de-b .de-frame { width: 17em; }
+.de-b .de-list li, .de-b .de-list b { color: var(--cream); }
+.de-b .de-list .de-more span, .de-b .de-online { color: var(--cream); }
+.de-b .de-when { color: #f0a08f; border-color: #f0a08f; mix-blend-mode: normal; }
+
+/* Primera carga (index.html #boot, 2026-10-09): el cartel de "Preparando los gráficos" sólo la PRIMERA vez (cp_gfxReady). Lo que se mueve
+   es transform/opacity con will-change: lo anima el compositor, sigue andando aunque el hilo principal esté trabado compilando shaders. */
+.ld-first { display: none; flex-direction: column; align-items: center; gap: 0.6em; margin-top: 0.9em; max-width: 46em; text-align: center; }
+.ld.first .ld-first { display: flex; }
+.ld.first .ld-hint { display: none; }
+.ld-first-t { font: 1.25em/1.3 var(--sans); color: var(--cream); }
+.ld-dots { display: flex; gap: 0.55em; }
+.ld-dots i { display: block; width: 0.6em; height: 0.6em; border-radius: 50%; background: var(--amber); animation: ldDot 1.2s ease-in-out infinite; will-change: transform, opacity; }
+.ld-dots i:nth-child(2) { animation-delay: 0.2s; } .ld-dots i:nth-child(3) { animation-delay: 0.4s; }
+@keyframes ldDot { 0%, 100% { transform: scale(0.55); opacity: 0.3; } 50% { transform: scale(1); opacity: 1; } }
+
+/* ───────────── Título en ventanas chicas y raras (2026-10-14) ─────────────
+   El #ui tiene un mínimo de 12 px de letra: con 1280×720 justo entra; más chico (960×540, 800×600, 1024×768) el título no entraba,
+   el logo se subía por arriba de la pantalla y su caja (un h1 tan ancho como las cartas) tapaba Partidas / Jugar con amigos / Opciones / ES-EN:
+   el clic caía en el logo y arrancaba la partida. Ahora el título se achica como si fuera 1280×720 (letra = la menor entre la del #ui,
+   0,9375vw y 1,667vh: 12 px en 1280×720; las cartas, 13,33 px) y la botonera de arriba, la tirita del mail y el panel quedan siempre
+   por encima. Si igual no entra entre la botonera y los controles (inglés, demo, proporciones raras), ui.js fitTitle() baja --tfit
+   (achica un poco más el logo, la bajada, las cartas y "Clic para empezar") y lo acomoda en el hueco. */
+.scr-title .t-main { font-size: calc(min(1em, 0.9375vw, 1.6667vh) * var(--tfit, 1)); }
+.scr-title .t-controls, .scr-title .t-foot { font-size: min(1em, 0.9375vw, 1.6667vh); }
+.scr-title .t-bug, .scr-title .t-dc { font-size: min(0.95em, 0.8906vw, 1.5833vh); }
+.scr-title .lvl { font-size: calc(min(13.3333px, 1.0417vw, 1.8519vh) * var(--tfit, 1)); } /* (las cartas son <button>: tenían la letra fija del navegador) */
+.scr-title .decal-logo img { width: calc(min(21em, 42vw, 58vh) * var(--tfit, 1) * var(--lk, 1)); }
+.scr-title .decal { --lw: calc(min(184.8em, 42vw, 58vh) * var(--tfit, 1) * var(--lk, 1)); width: fit-content; } /* el h1 del logo, del ancho del logo (no de las cartas): no se mete abajo de la botonera */
+.scr-title .t-main, .scr-title .t-controls, .scr-title .t-foot { z-index: 1; }
+.scr-title .t-bug, .scr-title .t-dc { z-index: 2; }
+.scr-title .t-top { z-index: 3; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100vw - 2 * 2.6em); }
+.scr-title .t-panel { z-index: 4; }
+/* 4:3 y más angosto (800×600, 1024×768): las cuatro órdenes de trabajo de a dos (en una fila no entraban sin achicar todo a letra de 7 px) */
+@media (max-aspect-ratio: 4/3) {
+  .scr-title .t-main { font-size: calc(min(1em, 1.3333vw, 1.5vh) * var(--tfit, 1)); }
+  .scr-title .t-controls, .scr-title .t-foot { font-size: min(1em, 1.3333vw, 1.5vh); }
+  .scr-title .t-bug, .scr-title .t-dc { font-size: min(0.95em, 1.2667vw, 1.425vh); }
+  .scr-title .lvl { font-size: calc(min(13.3333px, 1.4815vw, 1.6667vh) * var(--tfit, 1)); }
+  .scr-title .t-levels { display: grid; grid-template-columns: repeat(2, auto); justify-content: start; gap: 1.3em 1.5em; }
+}
+/* EL LOGO DENTRO DEL ANCHO DE LAS ÓRDENES DE TRABAJO (2026-10-14, Tomás: "el título está muy a la izquierda; el logo no debería pasarse
+   de los límites de las tarjetas: el logo entero más a la derecha"). El PNG del logo tiene 2,15 % de aire a la izquierda y el h1 un margen
+   de −0,4em (de su letra de 8,8em = −3,52em del título): lo que se ve del logo arrancaba ~3em a la izquierda de la 1ª carta (que tiene
+   0,2em de sangría). a (por defecto) = el borde izquierdo del logo alineado con el de la 1ª carta · b (?logo=b) = el logo y la bajada
+   centrados sobre la fila de cartas (1,76em = lo que el margen del h1 corre el logo respecto de su caja). Si con el sello DEMO el bloque
+   del logo es más ancho que las cartas (en 4:3 van de a dos), ui.js fitTitle() lo achica con --lk. */
+.scr-title .decal { margin-left: calc(3.72em - var(--lw) * 0.0215); }
+.scr-title.logo-b .decal { margin-left: auto; margin-right: auto; left: 1.76em; }
+.scr-title.logo-b .t-sub { margin-left: 0; text-align: center; }
+/* Pausa en ventanas bajas (2026-10-14): el anotador (en la demo, con la wishlist y la línea de "en desarrollo") medía más que 540 px y se
+   salía arriba y abajo; ahora se achica con la altura (12 px de letra hasta 720 de alto, como siempre) */
+.scr-pause .p-left { font-size: min(1em, 1.6667vh); }
+
+/* ───────────── IDIOMAS (2026-10-14, N idiomas: src/lang/index.js) ───────────── */
+/* el idioma en Opciones: con muchos idiomas los botones van en filas; los nombres van en su idioma, sin mayúsculas forzadas */
+.opt-lang .segbtn.many { flex-wrap: wrap; justify-content: flex-end; max-width: 26em; row-gap: 0.35em; }
+.opt-lang .segbtn button { text-transform: none; letter-spacing: 0.04em; }
+.opt-lang .opt-name { flex: none; white-space: nowrap; }
+/* arriba del título con más de 3 idiomas: botón con la sigla del actual y la lista abajo */
+.t-top .segbtn { position: relative; overflow: visible; }
+.t-top .lang-cur b { color: var(--amber); font-weight: 700; }
+.t-top .lang-pop { position: absolute; top: calc(100% + 0.4em); right: 0; z-index: 5; display: grid; grid-template-columns: repeat(2, minmax(8em, auto)); gap: 0.15em; padding: 0.4em; background: var(--panel); box-shadow: 0 0.4em 1.2em rgba(0, 0, 0, 0.5); }
+.t-top .lang-pop[hidden] { display: none; }
+.t-top .lang-pop button { text-align: left; text-transform: none; letter-spacing: 0.03em; padding: 0.4em 0.7em; }
+.t-top .lang-pop button + button { box-shadow: none; }
+/* chino / japonés / coreano: fuentes del sistema para esa escritura al final de cada familia (Windows trae YaHei, JhengHei, Yu Gothic,
+   Malgun; en otros sistemas cae a la genérica). Las letras latinas siguen saliendo con la fuente de siempre. Sin bajar nada. */
+html[lang|="zh"] { --cjk: 'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif; }
+html[lang="zh-TW"] { --cjk: 'Microsoft JhengHei UI', 'Microsoft JhengHei', 'PingFang TC', 'Noto Sans CJK TC', sans-serif; }
+html[lang|="ja"] { --cjk: 'Yu Gothic UI', 'Yu Gothic', Meiryo, 'Hiragino Sans', 'Noto Sans CJK JP', sans-serif; }
+html[lang|="ko"] { --cjk: 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans CJK KR', sans-serif; }
+html[lang|="zh"], html[lang|="ja"], html[lang|="ko"] {
+  --cond: Bahnschrift, 'Arial Narrow', var(--cjk);
+  --hand: 'Ink Free', 'Segoe Print', var(--cjk);
+  --mono: Consolas, 'Courier New', var(--cjk);
+  --sans: 'Segoe UI', var(--cjk);
+}
+/* (en chino/japonés/coreano el espaciado de letras y las itálicas no ayudan: se aflojan) */
+html[lang|="zh"] #ui *, html[lang|="ja"] #ui *, html[lang|="ko"] #ui * { letter-spacing: 0 !important; font-style: normal !important; }
+/* tailandés (2026-10-14): fuente del sistema con tailandés al final de cada familia (Windows trae Leelawadee UI y Tahoma; Mac: Thonburi /
+   Ayuthaya) y sin espaciado de letras (separa las vocales y tonos apilados de la consonante). Vietnamita: las fuentes de siempre
+   (Bahnschrift, Segoe UI, Arial, Consolas) traen los diacríticos apilados; sin cambios. */
+html[lang="th"] { --thai: 'Leelawadee UI', Tahoma, 'Thonburi', 'Noto Sans Thai', sans-serif; --cond: Bahnschrift, 'Arial Narrow', var(--thai); --hand: 'Ink Free', 'Segoe Print', var(--thai); --mono: Consolas, 'Courier New', var(--thai); --sans: 'Segoe UI', var(--thai); }
+html[lang="th"] #ui * { letter-spacing: 0 !important; font-style: normal !important; }
+
+/* OCULTAR HUD (2026-10-29, Opciones → Imagen, cp_settings.hideHud → <body class="nohud">, ui.js applyHud): para grabar o transmitir
+   limpio. Fuera todo lo superpuesto del juego: el HUD entero (porcentaje, tablero LCD, nota del cliente, chyron, mira, "E: …",
+   avisos de controles, murmullos, hitos, fps), toasts en juego, lo que dice Chiquito y la plata, las cintas y papelitos de los minijuegos
+   (golf, pescas, malabares, six-pack), el OSD del dron, el contador del drift, el aro de los aerosoles y lo del multijugador (nombres,
+   código, micrófono, "suena la canción de…"). QUEDA lo que se elige o es un menú: título, pausa, opciones, recibo, tarjeta del tutorial,
+   la tienda y la charla con opciones de Chiquito, la rueda de gestos y las preguntas que esperan respuesta (música de otro jugador). */
+body.nohud #hud, body.nohud #ui[data-screen="play"] > .toasts,
+body.nohud #ui > :is(.by-say, .by-money, .fish, .golf, .lfish, .mj, .six, .drift-tape, .spray-ring, .net-names, .net-badge, .net-vo-me),
+body.nohud #ui > .net-ask:not([role="alertdialog"]), body.nohud > .dr-osd { display: none !important; }
+
+/* ENTREGA AL 100 % (2026-10-29, Tomás: "que se note más que tenés que apretar Enter, más como premio"; eligió la B: tira de papel). ui.js
+   dlHTML / dlArrive. .dl tapa la caja del progreso (abajo a la izquierda), sin tocar el centro; la llegada se anima una vez
+   (.dl.on:not(.settled)), después un pulso suave hasta entregar. Dentro de #hud: Ocultar HUD y la pausa lo esconden. */
+.dl { position: absolute; inset: 0; display: none; pointer-events: none; }
+.dl.on { display: block; }
+.perf.dl-hide .perf-del { display: none !important; }
+.hud:not(.show) .dl, .hud:not(.show) .dl * { animation-play-state: paused !important; }
+
+/* TIRA DE PAPEL desde la esquina con la tecla grande (tecla física que se aprieta sola) + luz de hora dorada en la esquina */
+.dl-strip {
+  position: absolute; left: -2.6em; bottom: calc(100% + 0.55em); display: flex; align-items: center; gap: 0.75em; padding: 0.5em 1.5em 0.55em 2.6em;
+  white-space: nowrap; isolation: isolate; rotate: -1.4deg; transform-origin: 0 100%; filter: drop-shadow(0 0.16em 0.28em rgba(0, 0, 0, 0.45));
+}
+.dl-strip::before, .dl-shine { content: ''; position: absolute; inset: 0; z-index: -1; clip-path: polygon(0 4%, 40% 0, 72% 5%, 97% 1%, 100% 22%, 98.6% 48%, 100% 76%, 97.5% 100%, 60% 95%, 25% 100%, 0 96%); }
+.dl-strip::before { background: var(--grain), linear-gradient(178deg, rgba(240, 228, 190, 0.98), rgba(220, 203, 158, 0.98)); }
+.dl-shine { z-index: 0; background: linear-gradient(104deg, rgba(255, 236, 190, 0) 38%, rgba(255, 238, 196, 0.75) 47%, rgba(255, 210, 130, 0.3) 54%, rgba(255, 236, 190, 0) 62%); background-size: 260% 100%; background-position: 120% 0; mix-blend-mode: soft-light; }
+.dl-strip > span { position: relative; z-index: 1; }
+.dl-kick { font: 700 1.35em/1 var(--cond); font-stretch: condensed; letter-spacing: 0.05em; text-transform: uppercase; color: var(--stamp); }
+.dl-txt { font: 1.5em/1 var(--hand); color: var(--pen); }
+/* (2026-10-30) práctica terminada en red, el anfitrión: un renglón chico abajo de "Ir al encargo" (se cierra la sala) */
+.dl-sub { display: block; margin-top: 0.3em; font: 600 0.46em/1.1 var(--cond); letter-spacing: 0.04em; color: var(--pen); opacity: 0.75; }
+.dl-cap .g-key {
+  font-size: 1.6em; min-width: 3.7em; height: 2.05em; padding: 0 0.6em; border-radius: 0.28em; color: #1d1913; translate: 0 -0.12em;
+  background: linear-gradient(180deg, #faf4e4 0%, #e6dcc3 70%, #d6caad 100%);
+  box-shadow: 0 0.26em 0 #7f755f, 0 0.34em 0.45em rgba(0, 0, 0, 0.4), inset 0 1px 0 #fff, inset 0 -0.14em 0.06em rgba(90, 78, 55, 0.18), 0 0 0 1px rgba(36, 31, 25, 0.45);
+}
+.dl-cap .g-key::after { content: '\21B5'; margin-left: 0.35em; font-weight: 400; opacity: 0.7; }
+.dl-cap .g-pad { font-size: 1.5em; }
+.dl.on:not(.settled) .dl-strip { animation: dlStripIn 0.6s 0.12s cubic-bezier(0.2, 0.9, 0.3, 1.06) both; }
+@keyframes dlStripIn { from { transform: translateX(-104%); } to { transform: none; } }
+.dl.on .dl-cap { animation: dlCap 2.6s 1.4s ease-in-out infinite; }
+@keyframes dlCap { 0%, 62%, 78%, 100% { translate: 0 0; } 70% { translate: 0 0.2em; } }
+.dl.on .dl-cap .g-key { animation: dlCapSh 2.6s 1.4s ease-in-out infinite; }
+@keyframes dlCapSh {
+  0%, 62%, 78%, 100% { box-shadow: 0 0.26em 0 #7f755f, 0 0.34em 0.45em rgba(0, 0, 0, 0.4), inset 0 1px 0 #fff, inset 0 -0.14em 0.06em rgba(90, 78, 55, 0.18), 0 0 0 1px rgba(36, 31, 25, 0.45); }
+  70% { box-shadow: 0 0.06em 0 #7f755f, 0 0.1em 0.2em rgba(0, 0, 0, 0.4), inset 0 1px 0 #fff, inset 0 -0.14em 0.06em rgba(90, 78, 55, 0.18), 0 0 0 1px rgba(36, 31, 25, 0.45); }
+}
+.dl.on .dl-shine { animation: dlShine 4.4s 0.9s ease-in-out infinite; }
+@keyframes dlShine { 0% { background-position: 120% 0; } 45%, 100% { background-position: -30% 0; } }
+.hud-shade::after { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 1.4s ease; pointer-events: none;
+  background: radial-gradient(ellipse 46em 26em at 0% 100%, rgba(255, 184, 92, 0.5), rgba(250, 176, 84, 0.24) 40%, rgba(240, 168, 70, 0) 78%); }
+.hud.dl-glow .hud-shade::after { opacity: 1; animation: dlGlow 4.4s 1.5s ease-in-out infinite; }
+@keyframes dlGlow { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+/* (2026-10-29) HOJA QUE SIGUE ABAJO (Tomás eligió la B entre 3): en Opciones / Controles / Partidas, barra de tinta gruesa y una sombra
+   pegada al pie mientras queda hoja por ver (ui.js moreHint; .has-more lo pone el scroll; clic en la sombra = baja). */
+.panel { scrollbar-width: auto; scrollbar-color: rgba(36, 31, 25, 0.8) rgba(36, 31, 25, 0.12); }
+.more-hint {
+  position: sticky; bottom: -1.3em; height: 3.4em; margin: -3.4em -1.6em -1.3em;
+  background: linear-gradient(rgba(36, 31, 25, 0), rgba(36, 31, 25, 0.3));
+  opacity: 0; pointer-events: none; transition: opacity 0.25s; cursor: pointer; z-index: 3;
+}
+.has-more > .more-hint { opacity: 1; pointer-events: auto; }
+
+#ui a[data-more-games] {
+  pointer-events: auto;
+  text-decoration: none;
+}
+
+.t-notes {
+  position: absolute;
+  right: 2.6em;
+  bottom: 3.1em;
+  z-index: 2;
+  display: grid;
+  gap: 0.35em;
+  width: max-content;
+  max-width: calc(100% - 5.2em);
+  text-align: center;
+}
+
+#ui .t-notes > :is(.t-dc, .port-credit) {
+  position: relative;
+  inset: auto;
+  display: grid;
+  place-items: center;
+  padding: 0.35em 0.8em;
+  font: 1.22em/1.2 var(--hand);
+  rotate: none;
+}
+
+.t-notes .t-dc .dc-t {
+  font: inherit;
+}
+
+.t-notes .t-foot {
+  position: static;
+  transform: none;
+}
+
+#ui a[data-more-games].p-dc {
+  font-size: 1.15em;
+}
+
+#fps-counter {
+  position: fixed;
+  top: max(2px, env(safe-area-inset-top));
+  left: max(3px, env(safe-area-inset-left));
+  z-index: 10;
+  color: #fff;
+  font: 600 10px/1 var(--hand);
+  pointer-events: none;
+  user-select: none;
+}

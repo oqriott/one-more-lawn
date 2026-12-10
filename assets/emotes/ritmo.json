@@ -1,0 +1,11 @@
+{
+ "version": 1,
+ "comment": "Pulso de cada baile del viejo MARCADO A MANO por Tomás con tools/ritmo/ (MARCAR_RITMO.bat). marcas = segundos del clip donde cae cada golpe, dentro de la vuelta (0..vuelta; vuelta = lo que se repite, src/player/emotes.js loopPeriod) · toques = cuántos toques promedió cada marca · uno = índice de la marca que es el \"1\" (o null) · bpm = los de la vuelta a su velocidad · revisado = lo marcó/confirmó Tomás (el juego SÓLO usa los revisados) · auto = primera adivinanza por el rebote de la cadera, sin revisar.",
+ "bailes": {
+  "rumba": {"marcas":[0.4919,1.0544,1.6525,2.2469],"toques":[1,1,1,1],"uno":null,"bpm":101.39,"vuelta":2.367,"revisado":true,"auto":false},
+  "salsa": {"marcas":[0.5078,1.0835,1.7972,2.277,3.0614,3.4619,4.2459,4.7012,5.3811,5.829,6.5525,7.022,7.7889,8.2748,9.0273,9.4226,10.1228,10.5982,11.5081,11.9589,12.6111,12.9868,13.5948,14.1388,14.8752,15.243,15.9784,16.4676,17.2108,17.6266,18.3228,18.7947],"toques":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"uno":null,"bpm":101.23,"vuelta":18.967,"revisado":true,"auto":false},
+  "hiphop": {"marcas":[0.4075,0.8866,1.3586,1.8143,2.2681,2.7236,3.2598,3.836,4.3638,4.8353,5.3317,5.8195,6.3153,6.8434,7.4594,7.9634,8.4516,8.9952,9.523,10.0279,10.524,10.9876,11.5798,12.0999,12.6369,13.1395,13.6118,14.1561,14.6595,15.1634,15.6677,16.2681,16.7879],"toques":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"uno":null,"bpm":116.93,"vuelta":16.933,"revisado":true,"auto":false},
+  "flair": {"marcas":[0.4633,0.8742],"toques":[1,1],"uno":null,"bpm":120,"vuelta":1,"revisado":true,"auto":false},
+  "snake": {"marcas":[0.033,0.5278,1.0226,1.5175,2.0123,2.5071,3.0019,3.4968,3.9916,4.4864,4.9812,5.4761,5.9709,6.4657,6.9605,7.4554,7.9502,8.445,8.9398,9.4347,9.9295,10.4243,10.9191,11.414,11.9088,12.4036,12.8984,13.3933,13.8881,14.3829,14.8777],"toques":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"uno":null,"bpm":121.83,"vuelta":15.267,"revisado":true,"auto":false}
+ }
+}

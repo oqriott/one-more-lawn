@@ -1,0 +1,10 @@
+# macOS metadata (AppleDouble files created when unzipping on macOS)
+._*
+.DS_Store
+
+# Windows clutter
+Thumbs.db
+Desktop.ini
+
+# Logs and local junk
+*.log

@@ -1,0 +1,1 @@
+import{buildTrimmer as n}from"./trimmer.js";import{buildCan as t}from"./jerrycan.js";import{TOOLS as i}from"../world/layout.js";function u({scene:r}){const o=t(),m=n();r.add(o.group),r.add(m.group);const a={can:o};return i&&i.can2&&(a.can2=t(),r.add(a.can2.group)),{can:o,trimmer:m,cans:a}}export{u as createTools};

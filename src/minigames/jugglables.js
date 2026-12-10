@@ -1,0 +1,1 @@
+import{PATIO_DYN as l}from"../world/patio.js";function o(){const e=l.table,t=l.fruitbowl;return!e||!t?null:{list:t.list,ready:!0,buildMs:0,build(){return this},get:t.get,hide:t.hide,show:t.show,showAll:t.showAll,update:t.update,table:{x:e.x,y:e.y,z:e.z,r:.56},bowl:t.bowl,fruits:t.fruits,own:t.own||(t.own=new Set)}}export{o as createJugglables};

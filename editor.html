@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>One More Lawn</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/three.module.js",
+      "three/addons/": "./vendor/three/addons/",
+      "./src/world/layout.js": "./src/world/custom/editorshim.js",
+      "./src/levels.js": "./src/world/custom/editorshim.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- EDITOR DE MAPAS (2026-10-16, MAPAS.md "Editor y sección Workshop"): página aparte del juego (no carga ningún nivel). Se entra
+       desde el título → Workshop (editor.html?map=<id>); sale al título o a probar el mapa. Sólo en el juego completo. -->
+  <canvas id="c"></canvas>
+  <div id="ui"></div>
+  <div id="boot" class="ld">
+    <div class="ld-in">
+      <svg class="ld-blade" viewBox="-50 -50 100 100" aria-hidden="true">
+        <path d="M-44 -5 L-8 -7 L0 -3 L8 -7 L44 -5 Q47 -4 46 0 L44 2 L36 1 Q33 6 26 6 L8 5 L0 3 L-8 5 L-26 6 Q-33 6 -36 1 L-44 2 L-46 0 Q-47 -4 -44 -5 Z" />
+        <circle r="7.5" class="ld-hub" /><circle r="3" class="ld-bolt" />
+      </svg>
+      <div class="ld-title" id="bootTitle"></div>
+      <div class="ld-bar"><i></i></div>
+      <div class="ld-err" id="bootErr"></div>
+    </div>
+  </div>
+  <script>
+    window.__errors = [];
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const fail = (msg) => { const el = $('bootErr'); el.textContent = (window.__T ? window.__T('Algo falló al cargar: ', 'Something failed while loading: ') : '× ') + msg; el.classList.add('show'); };
+      window.__boot = {
+        relabel() { $('bootTitle').textContent = window.__T ? window.__T('CARGANDO', 'LOADING') : ''; },
+        step() {},
+        done() { const b = $('boot'); if (!b || b.classList.contains('out')) return; b.classList.add('out'); setTimeout(() => b.remove(), 700); },
+        fail,
+      };
+      addEventListener('error', (e) => { const m = String(e.message || e); window.__errors.push(m); if (!window.__ready) fail(m); });
+      addEventListener('unhandledrejection', (e) => { const m = String(e.reason && e.reason.stack || e.reason); window.__errors.push(m); if (!window.__ready) fail(m); });
+    })();
+  </script>
+  <script type="module" src="src/editor/editor.js"></script>
+</body>
+</html>

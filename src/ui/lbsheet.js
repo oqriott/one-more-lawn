@@ -1,0 +1,139 @@
+import{T as t,onLangChange as A}from"../i18n.js";import{LB as c,lbWhyText as T}from"../leaderboards.js";import{DEMO as B}from"../build.js";import{penPath as R}from"./papertex.js";import{glyphs as z,padGlyphFor as O}from"./glyphs.js";const v=n=>String(n??"").replace(/[&<>"]/g,o=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[o]);let G=300;const W=()=>`<svg class="circ" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="${R("circle",G++)}"/></svg>`,D=()=>[["time",t("Tiempo","Time")],["perf",t("Perfección","Perfection")],["jug",t("Seguidos","In a row")],["jpts",t("Puntos","Points")],["can",t("Puntos","Points")]],F=n=>n==="malabares"?t("Malabares","Juggling"):n==="sixpack"?t("Latas","Can toss"):null,V=n=>n==="time"?t("Tiempo","Time"):n==="perf"?t("Perfección","Perfection"):n==="jug"?t("Seguidos","In a row"):t("Puntos","Points"),J=n=>n==="time"?t("Perfección","Perfection"):n==="perf"?t("Tiempo","Time"):n==="jug"?t("Puntos","Points"):n==="jpts"?t("Seguidos","In a row"):t("Embocadas","Cans in"),U=()=>[["top",t("Top 10","Top 10")],["friends",t("Amigos","Friends")],["around",t("Alrededor mío","Around me")]],K=`
+.lbs { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; pointer-events: none; z-index: 30; }
+.lbs.show { opacity: 1; visibility: visible; pointer-events: auto; animation: fadeIn 0.3s ease both; }
+#ui.lbs-open .scr-title > :not(.t-shade), #ui.lbs-open .results .res-inner { opacity: 0.0; pointer-events: none; }
+#ui.lbs-open .scr-pause { opacity: 0 !important; visibility: hidden !important; } /* (2026-10-30: abierta con la L jugando, o desde la pausa) */
+.lb-sheet { --rot: -0.5deg; position: relative; width: 36em; max-width: calc(100vw - 2em); max-height: calc(100vh - 2.5em); overflow: auto; padding: 1.15em 1.6em 1.2em;
+  transform: rotate(var(--rot)); scrollbar-width: thin; scrollbar-color: rgba(36, 31, 25, 0.3) transparent; }
+.lbs.show .lb-sheet { animation: paperin 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.12) both; }
+.lb-tabs { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.3em 1em; margin: 0.55em 0 0.2em; }
+.lb-tabs .segbtn { flex-wrap: wrap; }
+.lb-body { min-height: 17.5em; margin-top: 0.4em; }
+.lb-msg { padding: 2.2em 0.5em; text-align: center; font: 1.2em/1.4 var(--hand); color: var(--pen); }
+.lb-msg.err { color: var(--red-ink); }
+.lb-tbl { width: 100%; border-collapse: collapse; }
+.lb-tbl th { font: 700 0.68em var(--cond); letter-spacing: 0.2em; text-transform: uppercase; color: var(--red-ink); text-align: left; padding: 0.3em 0.4em; }
+.lb-tbl td { padding: 0.28em 0.4em; vertical-align: baseline; }
+.lb-tbl .rk { width: 3.2em; text-align: right; font: 600 0.92em var(--mono); color: var(--type-dim); }
+.lb-tbl .nm { font: 1.12em var(--hand); color: var(--pen); max-width: 14em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-tbl .sc { text-align: right; font: 700 1em var(--mono); color: var(--type); white-space: nowrap; }
+.lb-tbl .dt { text-align: right; font: 0.8em var(--mono); color: var(--type-faint); white-space: nowrap; }
+.lb-tbl th.sc, .lb-tbl th.dt { text-align: right; }
+/* (perfección: el tiempo de una partida que no llegó al 100 % no se muestra; en su lugar, este aviso chiquito a birome gris) */
+.lb-tbl td.dt.na { font: 0.95em var(--hand); color: rgba(36, 31, 25, 0.6); }
+.lb-foot .lb-foot2 { display: block; margin-top: 0.2em; font-size: 0.9em; color: rgba(36, 31, 25, 0.62); }
+.lb-tbl tr.me .nm .n::after { content: attr(data-you); margin-left: 0.5em; font-size: 0.86em; color: var(--red-ink); }
+/* (2026-10-30) TABLAS DE EQUIPO: todos los jugadores en el renglón ("Tomás · Ana · Beto"; si no entran, los primeros y "+2"; fitTeams),
+   tu nombre en rojo; el título grande de la tabla y el selector de jugadores */
+.lb-tbl .nm .tmn .p { display: inline-block; max-width: 7.5em; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+.lb-tbl .nm .tmn .p + .p::before { content: '· '; margin-left: 0.3em; color: rgba(36, 31, 25, 0.5); }
+.lb-tbl .nm .tmn .p.yo { color: var(--red-ink); }
+.lb-tbl.team { table-layout: fixed; }
+.lb-tbl.team .nm { max-width: none; font-size: 1.04em; }
+.lb-tbl.team th.rk { width: 6.5%; } .lb-tbl.team th.sc { width: 19%; } .lb-tbl.team th.dt { width: 18%; }
+.lb-tbl.team th { letter-spacing: 0.05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lb-tbl .nm .tmn .more { margin-left: 0.35em; font-size: 0.86em; color: rgba(36, 31, 25, 0.7); }
+.lb-tbl .nm .tmn .more:empty { display: none; }
+.lb-npt { margin: 0.5em 0 0.1em; padding: 0.35em 0 0.3em; border-top: 2px solid rgba(36, 31, 25, 0.75); border-bottom: 1px solid rgba(36, 31, 25, 0.35); text-align: center; }
+.lb-npt b { display: block; font: 700 1.45em/1.05 var(--cond); letter-spacing: 0.08em; text-transform: uppercase; color: var(--type); }
+.lb-npt span { display: block; margin-top: 0.15em; font: 0.98em/1.2 var(--hand); color: rgba(36, 31, 25, 0.7); }
+.lb-npk { font: 700 0.68em var(--cond); letter-spacing: 0.2em; text-transform: uppercase; color: var(--red-ink); margin-right: 0.2em; }
+.lb-nprow { justify-content: flex-start; gap: 0.3em 0.7em; }
+.lb-tbl tr.gap td { padding: 0; height: 0.6em; text-align: center; font: 0.9em var(--mono); color: var(--type-faint); }
+.lb-total { margin-top: 0.5em; text-align: right; font: 0.72em var(--mono); color: var(--type-faint); }
+.lb-foot { margin-top: 0.75em; font: 1em/1.35 var(--hand); color: var(--pen); opacity: 0.85; transform: rotate(-0.6deg); }
+.lb-foot b { font-weight: inherit; text-decoration: underline; }
+.lb-btns { display: flex; justify-content: flex-end; gap: 0.6em; margin-top: 0.8em; }
+
+/* ── PLANILLA: hoja impresa con renglones de formulario, lo escrito a birome, tu renglón con resaltador ── */
+.lbv-a .lb-tbl tbody tr td { border-bottom: 1px solid rgba(36, 31, 25, 0.28); }
+.lbv-a .lb-tbl tbody tr td.rk { border-right: 1px solid rgba(176, 50, 31, 0.45); }
+.lbv-a .lb-tbl thead th { border-bottom: 2px solid rgba(36, 31, 25, 0.75); }
+.lbv-a .lb-tbl tr.me td { background: linear-gradient(178deg, transparent 12%, rgba(245, 214, 60, 0.55) 18% 82%, transparent 88%); }
+.lbv-a .lb-tbl tr.top1 .rk, .lbv-a .lb-tbl tr.top2 .rk, .lbv-a .lb-tbl tr.top3 .rk { color: var(--red-ink); }
+
+/* ── El papelito del recibo ── */
+.lb-slip { position: absolute; left: calc(100% + 1.4em); top: 2.2em; width: 17.5em; padding: 0.9em 1em 1em; color: var(--type); transform: rotate(2.2deg); opacity: 0; }
+.results.show .lb-slip.on, .card-wrap.show .lb-slip.on { animation: slipIn 0.5s 1.75s cubic-bezier(0.2, 0.9, 0.3, 1.15) both; }
+@keyframes slipIn { from { opacity: 0; transform: translateY(-1em) rotate(6deg); } to { opacity: 1; transform: rotate(2.2deg); } }
+.lb-slip .lbsl-clip { position: absolute; top: -0.85em; left: 1.4em; width: 0.9em; height: 2.6em; border: 0.17em solid #8d9196; border-radius: 0.5em; transform: rotate(8deg); }
+.lb-slip .lbsl-h { font: 700 0.72em var(--cond); letter-spacing: 0.2em; text-transform: uppercase; color: var(--red-ink); }
+.lb-slip .lbsl-r { margin-top: 0.4em; font: 0.9em var(--sans); }
+.lb-slip .lbsl-r .k { font: 700 0.72em var(--cond); letter-spacing: 0.12em; text-transform: uppercase; color: var(--type-dim); }
+.lb-slip .lbsl-r .v { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5em; }
+.lb-slip .lbsl-r .v b { font: 700 1.5em/1 var(--cond); color: var(--type); }
+.lb-slip .lbsl-r .v span { font: 0.82em var(--mono); color: var(--type-dim); }
+.lb-slip .lbsl-r .up { font: 1.02em var(--hand); color: var(--red-ink); }
+.lb-slip .lbsl-why { margin-top: 0.45em; font: 1.02em/1.3 var(--hand); color: var(--pen); }
+.lb-slip .lbsl-why.err { color: var(--red-ink); }
+.lb-slip .lbsl-top { margin-top: 0.5em; }
+.lb-slip .lbsl-top .lb-tbl { font-size: 0.82em; }
+.lb-slip .lbsl-top .lb-tbl .nm { max-width: 7.5em; }
+.lb-slip.team { width: 20em; }
+.lb-slip.team .lbsl-top .lb-tbl { table-layout: fixed; }
+.lb-slip.team .lbsl-top .lb-tbl .nm { max-width: none; }
+.lb-slip.team .lbsl-top .lb-tbl td.sc { width: 4.9em; }
+.lb-slip.team .lbsl-top .lb-tbl tr.me .nm .tmn::after { content: none; } /* (angosto: tu equipo ya va resaltado y tu nombre en rojo) */
+.lb-slip .lbsl-np { margin-top: 0.3em; font: 700 1.6em/1.02 var(--cond); letter-spacing: 0.05em; text-transform: uppercase; color: var(--type); }
+.lb-slip .lbsl-team { margin-top: 0.25em; font: 700 1.45em/1.1 var(--cond); color: var(--red-ink); }
+.lb-slip .lbsl-npn { margin: 0.2em 0 0.15em; padding-bottom: 0.3em; border-bottom: 1px solid rgba(36, 31, 25, 0.3); font: 0.86em/1.2 var(--hand); color: rgba(36, 31, 25, 0.68); }
+.lb-slip .lbsl-btn { margin-top: 0.7em; display: flex; justify-content: flex-end; }
+/* (2026-10-30) VER POSICIONES CON LA L: la tecla en el botón (como "T Ver el timelapse"); con joystick, el Y sólo en el recibo (ahí está
+   libre); en la tarjeta de la práctica el joystick va por la pausa (la línea "Start Pausa → …" de la tarjeta) */
+.lb-slip .lbsl-btn .btn-gp { display: none; }
+.gamepad .results .lb-slip .lbsl-btn .btn-gp { display: inline-flex; }
+.card-pad .card-pad-lb { display: inline-flex; align-items: center; gap: 0.5em; }
+.card-pad .card-pad-lb i { font-style: normal; opacity: 0.7; }
+.card-wrap:not(:has(.lb-slip.on)) .card-pad .card-pad-lb { display: none; }
+/* la tarjeta de la práctica está arriba a la derecha: el papelito va a su izquierda */
+.card-wrap .lb-slip { left: auto; right: calc(100% + 1.2em); transform: rotate(-2deg); }
+/* pantallas bajitas / angostas: el papelito va abajo del recibo, más chico */
+@media (max-width: 1100px) { .lb-slip { left: auto; right: calc(100% + 1em); } }
+@media (max-width: 860px) { .lb-slip { position: relative; left: 0; right: 0; top: 0; margin: 0.6em auto 0; } }
+
+/* ── La mini tabla de los minijuegos (abajo del ticket de latas / malabares) ── */
+.lb-mini { position: relative; width: 16.5em; margin: 0.75em auto 0; padding: 0.5em 0.75em 0.55em; font-size: 0.8em; color: var(--type); transform: rotate(-1.4deg);
+  opacity: 0; transition: opacity 0.45s; pointer-events: none; }
+.lb-mini.on { opacity: 1; }
+.lb-mini:not(.on) { visibility: hidden; }
+.lb-mini .lbm-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 0.5em; }
+.lb-mini .lbm-h span { font: 700 0.78em var(--cond); letter-spacing: 0.14em; text-transform: uppercase; color: var(--red-ink); white-space: nowrap; }
+.lb-mini .lbm-h b { font: 700 1.2em/1 var(--cond); color: var(--type); white-space: nowrap; }
+.lb-mini .lbm-h b small { font: 0.72em var(--mono); color: var(--type-dim); }
+/* (malabares: los puntos del desempate, chiquitos al costado de los seguidos) */
+.lb-mini.jug { width: 19em; }
+.lb-mini .lb-tbl td.pt { padding-left: 0; font: 0.72em var(--mono); color: var(--type-dim); text-align: right; white-space: nowrap; }
+.lb-mini.jug .lb-tbl .nm { max-width: 6.5em; }
+.lb-mini .lbm-wait { margin-top: 0.25em; font: 1em var(--hand); color: rgba(36, 31, 25, 0.55); }
+.lb-mini .lbm-up, .lb-mini .lbm-why { margin-top: 0.3em; font: 1em/1.2 var(--hand); color: var(--red-ink); }
+.lb-mini .lbm-why { color: var(--pen); }
+.lb-mini .lb-tbl { margin-top: 0.2em; font-size: 0.92em; }
+.lb-mini .lb-tbl td { padding: 0.12em 0.35em; }
+.lb-mini .lb-tbl .rk { width: 2.4em; }
+.lb-mini .lb-tbl .nm { max-width: 8em; font-size: 1.05em; }
+.lb-mini .lb-tbl tr.me .nm .n::after { margin-left: 0.3em; }
+/* (2026-10-30) "L Ver posiciones" abajo de la mini tabla (jugando el mouse está atrapado: va con la tecla; con joystick no se muestra) */
+.lb-mini .lbm-open { display: flex; align-items: center; justify-content: flex-end; gap: 0.4em; margin-top: 0.35em; font: 700 0.78em var(--cond); letter-spacing: 0.12em; text-transform: uppercase; color: var(--type-dim); }
+.lb-mini .lbm-open .g-key { font-size: 0.95em; }
+.gamepad .lb-mini .lbm-open { display: none; }
+`;let N=!1;function q(){if(N)return;N=!0;const n=document.createElement("style");n.textContent=K,document.head.appendChild(n);try{document.documentElement.style.setProperty("--pen-circle",`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'><path d='${R("circle",77)}' fill='none' stroke='#23368c' stroke-width='2.4' stroke-linecap='round' opacity='0.85'/></svg>`)}")`)}catch{}}function Q(n,o){const r=n.members,l=r.filter(e=>e.name),g=r.length-l.length,s=n.me?` data-you="${v(o)}"`:"";return l.length?`<span class="n tmn"${s}>${l.map(e=>`<span class="p${e.me?" yo":""}">${v(e.name)}</span>`).join("")}<span class="more" data-unk="${g}">${g?"+"+g:""}</span></span>`:`<span class="n tmn"${s}>${v(t(`${r.length} jugadores`,`${r.length} players`))}</span>`}function H(n){const o=()=>{for(const r of n.querySelectorAll("td.nm")){const l=[...r.querySelectorAll(".tmn .p")],g=r.querySelector(".tmn .more");if(!g||!l.length||!r.clientWidth)continue;const s=+g.dataset.unk||0;for(const e of l)e.style.display="";g.textContent=s?"+"+s:"";for(let e=0;r.scrollWidth>r.clientWidth;){const p=l.filter($=>$.style.display!=="none"&&!$.classList.contains("yo"));if(p.length<(l.some($=>$.classList.contains("yo"))?1:2))break;p[p.length-1].style.display="none",e++,g.textContent="+"+(e+s)}}};o(),requestAnimationFrame(o),setTimeout(o,700)}function X(n,o,{compact:r=!1,noDetail:l=!1}={}){const g=t("← tú","← you"),s=t("solo al 100 %","100% only"),e=r?n==="jug"?4:3:l?3:4;return o.map(p=>p.gap?`<tr class="gap"><td colspan="${e}">…</td></tr>`:`<tr class="${p.me?"me":""}${p.rank<=3?" top"+p.rank:""}">
+      <td class="rk">${p.rank>0?(p.approx?"~":"")+p.rank:"-"}</td>
+      <td class="nm">${Array.isArray(p.members)&&p.members.length?Q(p,g):`<span class="n"${p.me?` data-you="${v(g)}"`:""}>${v(p.name||"-")}</span>`}</td>
+      <td class="sc">${v(c.fmt(n,p.score))}</td>${r&&n==="jug"?`<td class="pt">${v(c.detail(n,p))}</td>`:""}
+      ${r||l?"":c.notFull(n,p)?`<td class="dt na">${v(s)}</td>`:`<td class="dt">${v(c.detail(n,p))}</td>`}
+    </tr>`).join("")}function E(n,o,r={}){const l=r.compact?"":`<thead><tr><th class="rk">#</th><th>${r.team?t("Equipo","Team"):t("Jugador","Player")}</th><th class="sc">${V(n)}</th>${r.noDetail?"":`<th class="dt">${J(n)}</th>`}</tr></thead>`;return`<table class="lb-tbl${r.team?" team":""}">${l}<tbody>${X(n,o,r)}</tbody></table>`}function I(n,o){return`<div class="${o}"><b>${v(t(`Tabla de ${n} jugadores a la vez`,`Board for ${n} players at once`))}</b>${o==="lb-npt"?`<span>${v(Y())}</span>`:""}</div>`}const Y=()=>t("Cuenta la mayor cantidad de jugadores que hubo en la partida.","Counts the most players there ever were in the run.");function Z(n,o){return n==="around"&&o?t("Todavía no tienes puesto. Juega una ronda y supera tu récord.","You’re not on the board yet. Play a round and beat your best."):n==="friends"?t("Ninguno de tus amigos tiene puesto todavía.","None of your friends are on the board yet."):n==="around"?t("Todavía no tienes puesto. Termina el patio y entrégalo.","You’re not on the board yet. Finish the yard and hand it in."):t("Todavía no hay nadie. El primero se lleva la gloria.","Nobody here yet. First one takes the glory.")}function le({host:n=document.getElementById("ui"),emit:o=()=>{},relabel:r=()=>{},levelName:l=s=>s,onClose:g=()=>{}}={}){q();const s=document.createElement("div");s.className="lbs",s.id="lbSheet",s.setAttribute("aria-hidden","true"),n.appendChild(s);const e={open:!1,level:"main",metric:"time",scope:"top",np:1,seq:0,data:null},p=i=>F(i)||l(i),$=()=>c.teamSizes(e.level).includes(e.np)?e.np:1;function x(){const i=c.levels().concat(c.games()),m=c.isGame(e.level),d=D().filter(([w])=>c.boards(e.level).includes(w)),u=m?[1]:c.teamSizes(e.level),f=$();d.some(([w])=>w===e.metric)||(e.metric=d[0]?d[0][0]:"time");const y=(w,L,C)=>`<span class="segbtn" data-lb="${w}">${L.map(([S,j])=>`<button data-val="${S}" class="${S===C?"on":""}" data-nav><span>${v(j)}</span>${W()}</button>`).join("")}</span>`;s.innerHTML=`<div class="res-shade"></div>
+      <div class="lb-sheet paper lbv-a" role="dialog" aria-modal="true">
+        <div class="panel-head">
+          <span class="ph-kick">${t("Tabla de posiciones","Leaderboard")} · Steam${B?" · "+t("Demo","Demo"):""}</span>
+          <span class="ph-pg">${c.isMock?t("SIMULACRO","MOCK"):""}</span>
+          <span class="ph-title">${v(p(e.level))}</span>
+          <button class="x" data-close data-nav aria-label="${t("Cerrar","Close")}">✕</button>
+        </div>
+        ${i.length>1?`<div class="lb-tabs">${y("level",i.map(w=>[w,p(w)]),e.level)}</div>`:""}
+        ${u.length>1?`<div class="lb-tabs lb-nprow"><span class="lb-npk">${t("Jugadores","Players")}</span>${y("np",u.map(w=>[String(w),w===1?t("Solo","Solo"):String(w)]),String(f))}</div>`:""}
+        <div class="lb-tabs">${d.length>1?y("metric",d,e.metric):"<span></span>"}${y("scope",U(),e.scope)}</div>
+        ${f>1?I(f,"lb-npt"):""}
+        <div class="lb-body" id="lbBody">${k()}</div>
+        <div class="lb-foot">${f>1?(e.metric==="time"?e.level==="tutorial"?t("Cuenta el reloj de la partida (sin las pausas), con el patio al 100 %.","Counts the run clock (pauses don’t count), with the yard at 100%."):t("Cuenta el reloj de la partida (sin las pausas), con el patio al 100 % y entregado.","Counts the run clock (pauses don’t count), with the yard at 100% and handed in."):t("Cuenta la perfección del recibo; si empatan, el que llegó primero.","Counts the perfection on the receipt; on a tie, whoever got there first."))+(e.metric==="perf"?`<span class="lb-foot2">${t("El tiempo solo se muestra con el patio al 100 %.","Time only shows with the yard at 100%.")}</span>`:""):m?e.level==="malabares"&&e.metric==="jpts"?t("Cuenta el puntaje de una ronda de malabares en la mesa del patio.","Counts the score of one juggling round at the yard table."):e.level==="malabares"?t("Cuenta los malabares seguidos de una ronda en la mesa del patio, sin que se caiga nada.","Counts how many you juggle in a row in one round at the yard table, without dropping anything."):t("Cuenta el puntaje de una ronda del six-pack (las 6 latas al tacho).","Counts the score of one six-pack round (all 6 cans at the bin)."):e.metric==="time"?e.level==="tutorial"?t("Cuenta el reloj de la partida (sin las pausas), con el patio al 100 %. Solo partidas en solitario.","Counts the run clock (pauses don’t count), with the yard at 100%. Solo runs only."):t("Cuenta el reloj de la partida (sin las pausas), con el patio al 100 % y entregado. Solo partidas en solitario.","Counts the run clock (pauses don’t count), with the yard at 100% and handed in. Solo runs only."):t("Cuenta la perfección del recibo; si empatan, el que llegó primero. Solo partidas en solitario.","Counts the perfection on the receipt; on a tie, whoever got there first. Solo runs only.")+(c.boards(e.level).includes("time")?`<span class="lb-foot2">${t("El tiempo solo se muestra con el patio al 100 %.","Time only shows with the yard at 100%.")}</span>`:"")}</div>
+      </div>`,r(s),s.querySelector("[data-close]").addEventListener("click",()=>{o({type:"ui:click"}),b()});for(const w of s.querySelectorAll(".segbtn[data-lb]"))for(const L of w.querySelectorAll("button"))L.addEventListener("click",C=>{const S=w.dataset.lb,j=L.dataset.val;if(String(S==="np"?$():e[S])===j)return;o({type:"ui:click"}),e[S]=S==="np"?+j:j,x(),h();const P=s.querySelector(`.segbtn[data-lb="${S}"] button[data-val="${j}"]`);P&&C.detail===0&&P.focus({preventScroll:!0})}),L.addEventListener("mouseenter",()=>o({type:"ui:hover"}))}function k(){const i=e.data;if(!i)return`<div class="lb-msg">${t("Preguntándole a Steam…","Asking Steam…")}</div>`;if(!i.ok)return`<div class="lb-msg err">${v(T(i.why==="nosteam"?"nosteam":"offline"))}</div>`;if(!i.entries.length)return`<div class="lb-msg">${v(Z(e.scope,c.isGame(e.level)))}</div>`;const m=!c.isGame(e.level)&&$()>1;return E(e.metric,i.entries,{team:m,noDetail:!c.isGame(e.level)&&c.boards(e.level).length<2})+(m&&i.teams?`<div class="lb-total">${t(`${i.teams} equipos en la tabla`,`${i.teams} teams on the board`)}</div>`:i.total?`<div class="lb-total">${t(`${i.total} jugadores en la tabla`,`${i.total} players on the board`)}</div>`:"")}async function h(){const i=++e.seq;e.data=null;const m=s.querySelector("#lbBody");m&&(m.innerHTML=k());const d=c.isGame(e.level)?1:$();let u=await c.fetch(e.level,e.metric,e.scope,{np:d});if(i!==e.seq||!e.open)return;if(u.ok&&e.scope==="top"&&u.entries.length&&!u.entries.some(y=>y.me)){const y=await c.fetch(e.level,e.metric,"around",{np:d});if(i!==e.seq||!e.open)return;const w=y.ok?y.entries.find(L=>L.me):null;w&&(u={...u,entries:u.entries.concat([{gap:!0},w])})}e.data=u;const f=s.querySelector("#lbBody");f&&(f.innerHTML=k(),H(f))}function a(i=null,m=null,d=null,u=null){const f=c.levels().concat(c.games());e.level=i&&f.includes(i)?i:f.includes("main")?"main":f[0],m&&(e.metric=m),d&&(e.scope=d),u&&(e.np=Math.max(1,Math.round(+u)||1)),e.open=!0,x(),n.classList.add("lbs-open"),s.setAttribute("aria-hidden","false"),s.classList.remove("show"),s.offsetWidth,s.classList.add("show"),o({type:"ui:hover"}),h()}function b(){e.open&&(e.open=!1,e.seq++,n.classList.remove("lbs-open"),s.classList.remove("show"),s.setAttribute("aria-hidden","true"),document.activeElement&&s.contains(document.activeElement)&&document.activeElement.blur(),g())}return s.addEventListener("click",i=>{i.target.classList.contains("res-shade")&&(o({type:"ui:click"}),b())}),A(()=>{e.open&&x()}),{el:s,open:a,close:b,get isOpen(){return e.open},get state(){return{...e,data:e.data?{ok:e.data.ok,n:e.data.entries.length,why:e.data.why}:null}}}}function oe({emit:n=()=>{},onOpen:o=()=>{}}={}){q();const r=document.createElement("div");r.className="lb-slip paper";let l=null,g=0;const s=()=>Math.max(1,(l&&(l.np||l.res&&l.res.np))|0);function e(h,a){const b=h==="time"?t("Tu tiempo","Your time"):t("Tu perfección","Your perfection");if(!a)return"";if(!a.ok)return`<div class="lbsl-r"><div class="k">${b}</div><div class="lbsl-why err">${v(T(a.queued?"queued":a.why==="nosteam"?"nosteam":a.why==="offline"?"offline":"error"))}</div></div>`;if(s()>1)return`<div class="lbsl-r"><div class="k">${b}</div><div class="v"><b>${v(c.fmt(h,a.score))}</b></div><div class="up">${v(a.changed?t("¡Tu mejor marca!","Your best yet!"):t("Tu mejor marca sigue siendo otra.","Your best still stands."))}</div></div>`;const i=a.rank>0?a.total?t(`#${a.rank} de ${a.total}`,`#${a.rank} of ${a.total}`):`#${a.rank}`:"",m=a.changed?a.prevRank>0&&a.prevRank!==a.rank?t(`¡Subiste! Antes #${a.prevRank}`,`Moved up! Was #${a.prevRank}`):t("¡Tu mejor marca!","Your best yet!"):t("Tu mejor marca sigue siendo otra.","Your best still stands.");return`<div class="lbsl-r"><div class="k">${b}</div><div class="v"><b>${v(c.fmt(h,a.score))}</b><span>${v(i)}</span></div><div class="up">${v(m)}</div></div>`}function p(h){const a=l||{};let b="";a.why?b=`<div class="lbsl-why${a.why==="nosteam"?" err":""}">${v(T(a.why))}</div>`:a.pending&&!a.res?b=`<div class="lbsl-why">${t("Subiendo a Steam…","Uploading to Steam…")}</div>`:a.res&&[a.res.time,a.res.perf].every(y=>!y||!y.ok&&y.queued)&&(a.res.time||a.res.perf)?b=`<div class="lbsl-why err">${v(T("queued"))}</div>`:a.res?(b=e("time",a.res.time)+e("perf",a.res.perf),!a.res.time&&c.boards(a.level).includes("time")&&!a.done&&(b+=`<div class="lbsl-why">${v(T("notdone"))}</div>`)):a.done||(b=`<div class="lbsl-why">${v(T("notdone"))}</div>`);const i=a.res&&a.res.time&&a.res.time.ok?"time":"perf",m=h&&h.ok&&h.entries.length?`<div class="lbsl-top">${E(h.metric||i,h.entries,{compact:!0})}</div>`:"",d=s(),u=h&&h.teamRank,f=d>1?I(d,"lbsl-np")+(u&&u.ok?`<div class="lbsl-team">${v(t(`Tu equipo: puesto ${(u.approx?"~":"")+u.rank}`,`Your team: place ${(u.approx?"~":"")+u.rank}`))}</div>`:"")+`<div class="lbsl-npn">${v(Y())}</div>`:"";return`<i class="lbsl-clip"></i><div class="lbsl-h">${t("Tabla de Steam","Steam leaderboard")}</div>${f}${b}${m}
+      <div class="lbsl-btn"><button class="btn ghost small" data-nav data-lbopen><span class="btn-g">${z(["key:L"])}</span><span class="btn-gp">${O("pad:Y")}</span><span>${t("Ver posiciones","See leaderboard")}</span></button></div>`}async function $(){if(!l)return;const h=++g,a=s();if(r.className="lb-slip paper lbv-a on"+(a>1?" team":""),r.innerHTML=p(null),k(),!l.res||l.why)return;const b=l.res.time&&l.res.time.ok?"time":l.res.perf&&l.res.perf.ok?"perf":null;if(!b)return;const[i,m]=await Promise.all([c.fetch(l.level,b,"top",{fresh:!0,np:a}),a>1?c.teamRank(l.level,b,a,l.res[b].score).catch(()=>null):null]);if(h!==g)return;if(!i.ok){m&&m.ok&&(r.innerHTML=p({ok:!1,entries:[],teamRank:m}),k());return}let d=i.entries.slice(0,5);if(!d.some(u=>u.me)){const u=await c.fetch(l.level,b,"around",{np:a});if(h!==g)return;const f=u.ok?u.entries.find(y=>y.me):null;f&&(d=a>1&&f.rank>5?d.slice(0,3).concat([{gap:!0},f]):d.slice(0,4).concat([f]))}r.innerHTML=p({ok:!0,entries:d,metric:b,teamRank:m}),k(),H(r)}const x=()=>o(l?l.level:null,l&&l.res&&l.res.time&&l.res.time.ok?"time":"perf",s());function k(){const h=r.querySelector("[data-lbopen]");h&&h.addEventListener("click",a=>{a.stopPropagation(),n({type:"ui:click"}),x()})}return{el:r,show(h,a){l={...a||{},level:h},$()},result(h,a){(!l||l.level!==h)&&(l={level:h,done:!0}),l.res=a,l.pending=!1,$()},hide(){l=null,g++,r.className="lb-slip paper",r.innerHTML=""},open(){return!l||!r.isConnected||!r.classList.contains("on")?!1:(x(),!0)},get state(){return l}}}const M=new Map;function se(n,o){const r=M.get(n);r&&r.result(o)}function re(){for(const[n,o]of M)if(o.el.classList.contains("on")&&o.el.querySelector(".lbm-open")&&o.el.parentElement&&o.el.parentElement.classList.contains("show"))return n;return null}function ie(n){q();const o=document.createElement("div");o.className="lb-mini paper lbv-a"+(c.boards(n)[0]==="jug"?" jug":"");let r=null,l=-1e9,g=!1,s=0,e=null,p=0;const $=()=>c.boards(n)[0];function x(){if(!e)return;const{entries:a,me:b,total:i,ev:m}=e,d=m&&m.res,u=b?i?t(`#${b.rank} <small>de ${i}</small>`,`#${b.rank} <small>of ${i}</small>`):`#${b.rank}`:"";let f="";m&&m.why?f=`<div class="lbm-why">${v(T(m.why))}</div>`:b?d&&d.ok&&d.changed&&(f=`<div class="lbm-up">${v(d.prevRank>0&&d.prevRank!==d.rank?t(`¡Subiste! Antes #${d.prevRank}`,`Moved up! Was #${d.prevRank}`):t("¡Tu mejor marca!","Your best yet!"))}</div>`):f=`<div class="lbm-why">${v(t("Todavía no tienes puesto.","You’re not on the board yet."))}</div>`,o.innerHTML=`<div class="lbm-h"><span>${t("Tabla de Steam","Steam leaderboard")}</span><b>${u}</b></div>${E($(),a,{compact:!0})}${f}<div class="lbm-open">${z(["key:L"])}<span>${t("Ver posiciones","See leaderboard")}</span></div>`}async function k(){clearTimeout(p),g=!1;const a=++s,b=$(),i=r;if(!b||!c.shown||!c.connected)return;let m=null,d=null;try{if(d=await c.fetch(n,b,"top",{fresh:!0}),a!==s)return;if(!d.ok){o.classList.remove("on");return}if(!d.entries.slice(0,5).some(y=>y.me)&&(m=await c.fetch(n,b,"around",{fresh:!0}),a!==s))return}catch{a===s&&o.classList.remove("on");return}const u=d.entries.slice(0,5);let f=u.find(y=>y.me)||null;if(!f&&m&&m.ok&&(f=m.entries.find(y=>y.me)||null,f&&u.push({gap:!0},f)),!u.length){o.classList.remove("on");return}e={entries:u,me:f,total:d.total||m&&m.total||0,ev:i},x(),o.classList.add("on")}const h={el:o,arm(){if(s++,e=null,clearTimeout(p),o.classList.remove("on"),o.innerHTML="",!(!c.shown||!c.connected||!$())){if(o.innerHTML=`<div class="lbm-h"><span>${t("Tabla de Steam","Steam leaderboard")}</span></div><div class="lbm-wait">${t("Cargando…","Loading…")}</div>`,o.classList.add("on"),performance.now()-l<8e3){k();return}g=!0,p=setTimeout(()=>{g&&k()},8e3)}},result(a){r=a||null,l=performance.now(),g&&k()},hide(){s++,g=!1,clearTimeout(p),e=null,o.classList.remove("on")}};return A(()=>{e&&x()}),M.set(n,h),h}export{ie as createLbMini,le as createLbSheet,oe as createLbSlip,se as lbGameResult,re as lbMiniShown};

@@ -1,0 +1,1 @@
+import{buildAll as r}from"./sounds.js";self.onmessage=e=>{const{sr:a,seed:t}=e.data;for(const s of r(a,t)){const f=Array.isArray(s.data)?s.data.map(o=>o.buffer):[s.data.buffer];self.postMessage(s,f)}self.postMessage({done:!0})};

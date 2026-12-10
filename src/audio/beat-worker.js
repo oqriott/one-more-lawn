@@ -1,0 +1,1 @@
+import{analyzeAudio as o}from"./beat.js";self.onmessage=a=>{const{id:e,pcm:r,sr:t}=a.data||{};try{const s=o(r,t);self.postMessage({id:e,beat:s})}catch(s){self.postMessage({id:e,error:String(s&&s.message||s)})}};

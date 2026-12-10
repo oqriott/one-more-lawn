@@ -1,0 +1,1 @@
+import{buildTruck as e,BED as o,SHELF as t,SOLIDS as r,WINDOW as c,WB as i}from"../truck.js";const u=Object.freeze({id:"camioneta",build:()=>e(),WB:i,BED:o,SHELF:t,SOLIDS:r,WINDOW:c,cab:null,hitch:{y:.47,z:2.8},tow:"remolque",bounds:{x:1.4,y:2.3,z0:-3,z1:3},water:!1});export{u as CAMIONETA};

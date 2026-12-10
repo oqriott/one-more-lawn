@@ -1,0 +1,342 @@
+{
+  "version": 1,
+  "comment": "Canciones de la radio del tractor (src/audio/radio.js). Una sola lista: la radio la mezcla con semilla al empezar la partida. Cómo sumar temas: ver LEEME.md (copiar el archivo a esta carpeta y correr node tools/radio_scan.mjs, o anotarlo a mano). file = nombre del archivo (limpio, sin tildes ni espacios) · title = título (con tildes) · dur = segundos · gain = volumen para emparejar (1 = como viene) · lufs = lo que midió radio_scan. · lang = idioma de la letra (es / en), para los videos de YouTube (tools/playlist_videos.py --largo); la radio no lo usa.",
+  "tracks": [
+    {
+      "file": "apretujame-el-huevo-derecho-con-tu-mano-izquierda.mp3",
+      "title": "Apretújame el huevo derecho con tu mano izquierda",
+      "dur": 176.16,
+      "gain": 0.785,
+      "lufs": -13.9,
+      "lang": "es"
+    },
+    {
+      "file": "la-lionesa-me-da-diarrea.mp3",
+      "title": "La Lionesa Me Da Diarrea",
+      "dur": 144.96,
+      "gain": 0.684,
+      "lufs": -12.7,
+      "lang": "es"
+    },
+    {
+      "file": "me-introduci-un-intercomunicador-en-el-culo.mp3",
+      "title": "Me introducí un intercomunicador en el culo",
+      "dur": 109.96,
+      "gain": 0.813,
+      "lufs": -14.2,
+      "lang": "es"
+    },
+    {
+      "file": "mi-prepucio-se-desfiguro.mp3",
+      "title": "Mi Prepucio Se Desfiguró",
+      "dur": 233.64,
+      "gain": 0.692,
+      "lufs": -12.8,
+      "lang": "es"
+    },
+    {
+      "file": "mi-abuela-es-tartamuda-y-negra.mp3",
+      "title": "Mi abuela es tartamuda y negra",
+      "dur": 127.64,
+      "gain": 0.832,
+      "lufs": -14.4,
+      "lang": "es"
+    },
+    {
+      "file": "solo-quiero-mortadela-en-los-pezones.mp3",
+      "title": "Solo quiero mortadela en los pezones",
+      "dur": 191.84,
+      "gain": 0.733,
+      "lufs": -13.3,
+      "lang": "es"
+    },
+    {
+      "file": "tengo-torcion-testicular.mp3",
+      "title": "Tengo torcion testicular",
+      "dur": 129.32,
+      "gain": 0.767,
+      "lufs": -13.7,
+      "lang": "es"
+    },
+    {
+      "file": "amazing-nipple.mp3",
+      "title": "Amazing Nipple",
+      "dur": 233.12,
+      "gain": 0.989,
+      "lufs": -15.9,
+      "lang": "en"
+    },
+    {
+      "file": "hard-boiled-egg-and.mp3",
+      "title": "Hard-Boiled Egg and Jam",
+      "dur": 232.4,
+      "gain": 0.933,
+      "lufs": -15.4,
+      "lang": "en"
+    },
+    {
+      "file": "my-farts-answer-my-questions.mp3",
+      "title": "My Farts Answer My Questions",
+      "dur": 182.8,
+      "gain": 1.035,
+      "lufs": -16.3,
+      "lang": "en"
+    },
+    {
+      "file": "nice-to-meet-you-roach.mp3",
+      "title": "Nice to Meet You, Roach",
+      "dur": 252.4,
+      "gain": 0.989,
+      "lufs": -15.9,
+      "lang": "en"
+    },
+    {
+      "file": "peanut-butter-pee.mp3",
+      "title": "Peanut Butter Pee",
+      "dur": 167.76,
+      "gain": 1.084,
+      "lufs": -16.7,
+      "lang": "en"
+    },
+    {
+      "file": "screwdriver-polka.mp3",
+      "title": "Screwdriver Polka",
+      "dur": 147.4,
+      "gain": 1.072,
+      "lufs": -16.6,
+      "lang": "en"
+    },
+    {
+      "file": "super-mega-gay.mp3",
+      "title": "Super Mega Gay",
+      "dur": 172.4,
+      "gain": 1.035,
+      "lufs": -16.3,
+      "lang": "en"
+    },
+    {
+      "file": "the-forest-of-my-soul.mp3",
+      "title": "The Forest of My Soul",
+      "dur": 242,
+      "gain": 1.059,
+      "lufs": -16.5,
+      "lang": "en"
+    },
+    {
+      "file": "the-table-is-brown.mp3",
+      "title": "The Table Is Brown",
+      "dur": 167.48,
+      "gain": 1.012,
+      "lufs": -16.1,
+      "lang": "en"
+    },
+    {
+      "file": "a-pretty-good-day.mp3",
+      "title": "A Pretty Good Day",
+      "dur": 186,
+      "gain": 1.023,
+      "lufs": -16.2,
+      "lang": "en"
+    },
+    {
+      "file": "belly-button-bluetooth.mp3",
+      "title": "Belly Button Bluetooth",
+      "dur": 182.4,
+      "gain": 1.023,
+      "lufs": -16.2,
+      "lang": "en"
+    },
+    {
+      "file": "every-time-i-blow-i-fart.mp3",
+      "title": "Every Time I Blow, I Fart",
+      "dur": 233.6,
+      "gain": 0.955,
+      "lufs": -15.6,
+      "lang": "en"
+    },
+    {
+      "file": "left-ball-itch.mp3",
+      "title": "Left Ball Itch",
+      "dur": 243.16,
+      "gain": 0.944,
+      "lufs": -15.5,
+      "lang": "en"
+    },
+    {
+      "file": "light-above-your-doorway.mp3",
+      "title": "Light Above Your Doorway",
+      "dur": 249.76,
+      "gain": 1.035,
+      "lufs": -16.3,
+      "lang": "en"
+    },
+    {
+      "file": "me-quedo-en-bolas.mp3",
+      "title": "Me quedo en bolas",
+      "dur": 210.8,
+      "gain": 1.012,
+      "lufs": -16.1,
+      "lang": "es"
+    },
+    {
+      "file": "two-butts-one-beautiful-day.mp3",
+      "title": "Two Butts, One Beautiful Day",
+      "dur": 206.76,
+      "gain": 0.944,
+      "lufs": -15.5,
+      "lang": "en"
+    },
+    {
+      "file": "handstand-poop.mp3",
+      "title": "Handstand Poop",
+      "dur": 165.56,
+      "gain": 0.989,
+      "lufs": -15.9,
+      "lang": "en"
+    },
+    {
+      "file": "pubic-fade.mp3",
+      "title": "I Gave My Pubic Hair A Fade",
+      "dur": 219.16,
+      "gain": 0.977,
+      "lufs": -15.8,
+      "lang": "en"
+    },
+    {
+      "file": "apple-at-breakfast.mp3",
+      "title": "Apple at Breakfast",
+      "dur": 180.56,
+      "gain": 1.059,
+      "lufs": -16.5,
+      "full": true,
+      "lang": "en"
+    },
+    {
+      "file": "both-of-them-itch.mp3",
+      "title": "Both of Them Itch",
+      "dur": 248,
+      "gain": 0.813,
+      "lufs": -14.2,
+      "full": true,
+      "lang": "en"
+    },
+    {
+      "file": "carrots-on-my-nipples.mp3",
+      "title": "Carrots on My Nipples",
+      "dur": 237.6,
+      "gain": 0.841,
+      "lufs": -14.5,
+      "full": true,
+      "lang": "en"
+    },
+    {
+      "file": "esta-calentita.mp3",
+      "title": "Está Calentita",
+      "dur": 227.76,
+      "gain": 1.059,
+      "lufs": -16.5,
+      "full": true,
+      "lang": "es"
+    },
+    {
+      "file": "fruit-salad.mp3",
+      "title": "Fruit Salad",
+      "dur": 242.8,
+      "gain": 0.881,
+      "lufs": -14.9,
+      "full": true,
+      "lang": "en"
+    },
+    {
+      "file": "hemorrhoids.mp3",
+      "title": "Hemorrhoids",
+      "dur": 163.04,
+      "gain": 1.035,
+      "lufs": -16.3,
+      "full": true,
+      "lang": "en"
+    },
+    {
+      "file": "i-trip-on-them.mp3",
+      "title": "I Trip On Them",
+      "dur": 199.52,
+      "gain": 0.944,
+      "lufs": -15.5,
+      "full": true,
+      "lang": "en"
+    },
+    {
+      "file": "me-clave-la-tijera.mp3",
+      "title": "Me Clavé la Tijera",
+      "dur": 226.4,
+      "gain": 0.861,
+      "lufs": -14.7,
+      "full": true,
+      "lang": "es"
+    },
+    {
+      "file": "me-pica-el-ano.mp3",
+      "title": "Me Pica El Ano",
+      "dur": 156,
+      "gain": 0.955,
+      "lufs": -15.6,
+      "full": true,
+      "lang": "es"
+    },
+    {
+      "file": "my-cheeks-shake-when-i-pee.mp3",
+      "title": "My Cheeks Shake When I Pee",
+      "dur": 158.2,
+      "gain": 0.944,
+      "lufs": -15.5,
+      "full": true,
+      "lang": "en"
+    },
+    {
+      "file": "push-up-tickle.mp3",
+      "title": "Push-Up Tickle",
+      "dur": 223.2,
+      "gain": 1,
+      "lufs": -16,
+      "full": true,
+      "lang": "en"
+    },
+    {
+      "file": "smooth-ass.mp3",
+      "title": "Smooth Ass",
+      "dur": 140.76,
+      "gain": 1.084,
+      "lufs": -16.7,
+      "full": true,
+      "lang": "en"
+    },
+    {
+      "file": "tangerine.mp3",
+      "title": "Tangerine",
+      "dur": 187.6,
+      "gain": 0.977,
+      "lufs": -15.8,
+      "full": true,
+      "lang": "en"
+    },
+    {
+      "file": "the-happiest-man-in-the-room.mp3",
+      "title": "The Happiest Man in the Room",
+      "dur": 155.32,
+      "gain": 1.175,
+      "lufs": -17.4,
+      "full": true,
+      "lang": "en"
+    },
+    {
+      "file": "wrong-pill.mp3",
+      "title": "Wrong Pill",
+      "dur": 200.8,
+      "gain": 1.023,
+      "lufs": -16.2,
+      "full": true,
+      "lang": "en"
+    }
+  ],
+  "loudnessTarget": -16
+}
